@@ -1,0 +1,3687 @@
+{
+  "meta": {
+    "description": "Multi-dimensional Superstore EDA \u2014 FastAPI cache layer",
+    "generated_at": "2026-06-11T11:32:35.034944+00:00",
+    "date_range": [
+      "2015-01",
+      "2018-12"
+    ],
+    "regions": [
+      "Central",
+      "East",
+      "South",
+      "West"
+    ],
+    "categories": [
+      "Furniture",
+      "Office Supplies",
+      "Technology"
+    ]
+  },
+  "pipeline_stats": {
+    "baseline_mb": 10.14,
+    "optimized_mb": 3.82,
+    "memory_reduction_pct": 62.3,
+    "total_rows": 9994,
+    "total_cols": 21,
+    "dtype_changes": {
+      "float64_to_float32": [
+        "Sales",
+        "Discount",
+        "Profit"
+      ],
+      "int64_to_int32": [
+        "Row ID"
+      ],
+      "int64_to_int16": [
+        "Quantity"
+      ],
+      "object_to_category": [
+        "Ship Mode",
+        "Segment",
+        "Country",
+        "City",
+        "State",
+        "Region",
+        "Category",
+        "Sub-Category"
+      ],
+      "str_to_datetime": [
+        "Order Date",
+        "Ship Date"
+      ]
+    },
+    "outliers": {
+      "columns": {
+        "Sales": {
+          "q25": 37.81,
+          "q75": 421.39,
+          "iqr": 383.58,
+          "lower": -537.55,
+          "upper": 996.76,
+          "count": 1195,
+          "pct": 12.0
+        },
+        "Profit": {
+          "q25": -9.62,
+          "q75": 16.79,
+          "iqr": 26.4,
+          "lower": -49.22,
+          "upper": 56.39,
+          "count": 2481,
+          "pct": 24.8
+        }
+      },
+      "total_flagged": 2576,
+      "total_pct": 25.8
+    },
+    "schema": [
+      {
+        "col": "Row ID",
+        "dtype": "int32",
+        "desc": "Sequential row identifier"
+      },
+      {
+        "col": "Order ID",
+        "dtype": "object",
+        "desc": "Unique order key (multiple products per order)"
+      },
+      {
+        "col": "Order Date",
+        "dtype": "datetime64[ns]",
+        "desc": "Date the order was placed"
+      },
+      {
+        "col": "Ship Date",
+        "dtype": "datetime64[ns]",
+        "desc": "Date the order was shipped"
+      },
+      {
+        "col": "Ship Mode",
+        "dtype": "category",
+        "desc": "Shipping tier: Same Day / First / Second / Standard"
+      },
+      {
+        "col": "Customer ID",
+        "dtype": "object",
+        "desc": "Unique customer identifier"
+      },
+      {
+        "col": "Segment",
+        "dtype": "category",
+        "desc": "Customer segment: Consumer / Corporate / Home Office"
+      },
+      {
+        "col": "Country",
+        "dtype": "category",
+        "desc": "Always 'United States' in this dataset"
+      },
+      {
+        "col": "City",
+        "dtype": "category",
+        "desc": "City of the delivery address"
+      },
+      {
+        "col": "State",
+        "dtype": "category",
+        "desc": "US state of the delivery address"
+      },
+      {
+        "col": "Region",
+        "dtype": "category",
+        "desc": "Geographic macro-region: West / East / Central / South"
+      },
+      {
+        "col": "Category",
+        "dtype": "category",
+        "desc": "Product category: Technology / Furniture / Office Supplies"
+      },
+      {
+        "col": "Sub-Category",
+        "dtype": "category",
+        "desc": "17 product sub-categories (Phones, Chairs, Binders\u2026)"
+      },
+      {
+        "col": "Sales",
+        "dtype": "float32",
+        "desc": "Transaction revenue in USD"
+      },
+      {
+        "col": "Quantity",
+        "dtype": "int16",
+        "desc": "Units ordered per transaction"
+      },
+      {
+        "col": "Discount",
+        "dtype": "float32",
+        "desc": "Fractional discount applied (0.0 \u2013 0.8)"
+      },
+      {
+        "col": "Profit",
+        "dtype": "float32",
+        "desc": "Profit or loss on the transaction in USD"
+      }
+    ],
+    "engineered_features": [
+      {
+        "name": "ship_lag_days",
+        "dtype": "int8",
+        "method": "(Ship Date \u2212 Order Date).dt.days",
+        "desc": "Fulfilment speed \u2014 days from order to shipment"
+      },
+      {
+        "name": "revenue_per_unit",
+        "dtype": "float32",
+        "method": "Sales / Quantity",
+        "desc": "Normalised revenue per unit sold"
+      },
+      {
+        "name": "profit_per_unit",
+        "dtype": "float32",
+        "method": "Profit / Quantity",
+        "desc": "Per-unit profit contribution"
+      },
+      {
+        "name": "effective_margin",
+        "dtype": "float32",
+        "method": "Profit / Sales",
+        "desc": "True margin ratio before rounding"
+      },
+      {
+        "name": "is_loss",
+        "dtype": "bool",
+        "method": "Profit < 0",
+        "desc": "Boolean flag for loss-making transactions"
+      },
+      {
+        "name": "is_high_discount",
+        "dtype": "bool",
+        "method": "Discount >= 0.4",
+        "desc": "Flag for aggressive (\u226540%) discounts"
+      },
+      {
+        "name": "quarter",
+        "dtype": "int8",
+        "method": "Order Date.dt.quarter",
+        "desc": "Fiscal quarter (1\u20134) for seasonality analysis"
+      },
+      {
+        "name": "season",
+        "dtype": "category",
+        "method": "month\u2192map({12,1,2:'Winter',\u2026})",
+        "desc": "Meteorological season derived from order month"
+      },
+      {
+        "name": "order_size",
+        "dtype": "category",
+        "method": "pd.cut(Sales, [0,100,500,1500,\u221e])",
+        "desc": "Transaction size tier: Small/Medium/Large/Enterprise"
+      }
+    ]
+  },
+  "monthly_region": [
+    {
+      "YearMonth": "2015-01",
+      "Region": "Central",
+      "total_revenue": 15369.0703125,
+      "total_profit": -3552.610107421875,
+      "avg_discount": 0.20999999344348907,
+      "total_orders": 43,
+      "avg_sales_per_tx": 357.4200134277344,
+      "profit_margin_pct": -23.1200008392334
+    },
+    {
+      "YearMonth": "2015-01",
+      "Region": "East",
+      "total_revenue": 30473.6796875,
+      "total_profit": 1544.4000244140625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 72,
+      "avg_sales_per_tx": 423.25,
+      "profit_margin_pct": 5.070000171661377
+    },
+    {
+      "YearMonth": "2015-01",
+      "Region": "South",
+      "total_revenue": 11054.25,
+      "total_profit": -1078.5,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 29,
+      "avg_sales_per_tx": 381.17999267578125,
+      "profit_margin_pct": -9.760000228881836
+    },
+    {
+      "YearMonth": "2015-01",
+      "Region": "West",
+      "total_revenue": 24909.779296875,
+      "total_profit": 2974.080078125,
+      "avg_discount": 0.10000000149011612,
+      "total_orders": 55,
+      "avg_sales_per_tx": 452.9100036621094,
+      "profit_margin_pct": 11.9399995803833
+    },
+    {
+      "YearMonth": "2015-02",
+      "Region": "Central",
+      "total_revenue": 24959.650390625,
+      "total_profit": 1017.6699829101562,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 50,
+      "avg_sales_per_tx": 499.19000244140625,
+      "profit_margin_pct": 4.079999923706055
+    },
+    {
+      "YearMonth": "2015-02",
+      "Region": "East",
+      "total_revenue": 22759.51953125,
+      "total_profit": 2674.35009765625,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 50,
+      "avg_sales_per_tx": 455.19000244140625,
+      "profit_margin_pct": 11.75
+    },
+    {
+      "YearMonth": "2015-02",
+      "Region": "South",
+      "total_revenue": 8113.52978515625,
+      "total_profit": -243.27000427246094,
+      "avg_discount": 0.10000000149011612,
+      "total_orders": 25,
+      "avg_sales_per_tx": 324.5400085449219,
+      "profit_margin_pct": -3.0
+    },
+    {
+      "YearMonth": "2015-02",
+      "Region": "West",
+      "total_revenue": 31059.650390625,
+      "total_profit": 2649.7099609375,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 67,
+      "avg_sales_per_tx": 463.5799865722656,
+      "profit_margin_pct": 8.529999732971191
+    },
+    {
+      "YearMonth": "2015-03",
+      "Region": "Central",
+      "total_revenue": 18466.41015625,
+      "total_profit": -202.85000610351562,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 44,
+      "avg_sales_per_tx": 419.69000244140625,
+      "profit_margin_pct": -1.100000023841858
+    },
+    {
+      "YearMonth": "2015-03",
+      "Region": "East",
+      "total_revenue": 26274.099609375,
+      "total_profit": -671.3499755859375,
+      "avg_discount": 0.10000000149011612,
+      "total_orders": 72,
+      "avg_sales_per_tx": 364.9200134277344,
+      "profit_margin_pct": -2.559999942779541
+    },
+    {
+      "YearMonth": "2015-03",
+      "Region": "South",
+      "total_revenue": 15119.4296875,
+      "total_profit": 1379.300048828125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 33,
+      "avg_sales_per_tx": 458.1600036621094,
+      "profit_margin_pct": 9.119999885559082
+    },
+    {
+      "YearMonth": "2015-03",
+      "Region": "West",
+      "total_revenue": 24911.619140625,
+      "total_profit": -268.42999267578125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 64,
+      "avg_sales_per_tx": 389.239990234375,
+      "profit_margin_pct": -1.0800000429153442
+    },
+    {
+      "YearMonth": "2015-04",
+      "Region": "Central",
+      "total_revenue": 15635.4697265625,
+      "total_profit": -342.3599853515625,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 49,
+      "avg_sales_per_tx": 319.0899963378906,
+      "profit_margin_pct": -2.190000057220459
+    },
+    {
+      "YearMonth": "2015-04",
+      "Region": "East",
+      "total_revenue": 30613.4609375,
+      "total_profit": -1909.550048828125,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 52,
+      "avg_sales_per_tx": 588.719970703125,
+      "profit_margin_pct": -6.239999771118164
+    },
+    {
+      "YearMonth": "2015-04",
+      "Region": "South",
+      "total_revenue": 24035.650390625,
+      "total_profit": -3553.070068359375,
+      "avg_discount": 0.20000000298023224,
+      "total_orders": 39,
+      "avg_sales_per_tx": 616.2999877929688,
+      "profit_margin_pct": -14.779999732971191
+    },
+    {
+      "YearMonth": "2015-04",
+      "Region": "West",
+      "total_revenue": 28018.5703125,
+      "total_profit": 1052.0699462890625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 66,
+      "avg_sales_per_tx": 424.5199890136719,
+      "profit_margin_pct": 3.75
+    },
+    {
+      "YearMonth": "2015-05",
+      "Region": "Central",
+      "total_revenue": 26655.6796875,
+      "total_profit": -626.72998046875,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 45,
+      "avg_sales_per_tx": 592.3499755859375,
+      "profit_margin_pct": -2.3499999046325684
+    },
+    {
+      "YearMonth": "2015-05",
+      "Region": "East",
+      "total_revenue": 34011.0390625,
+      "total_profit": 2768.2900390625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 67,
+      "avg_sales_per_tx": 507.6300048828125,
+      "profit_margin_pct": 8.140000343322754
+    },
+    {
+      "YearMonth": "2015-05",
+      "Region": "South",
+      "total_revenue": 9668.51953125,
+      "total_profit": 452.95001220703125,
+      "avg_discount": 0.09000000357627869,
+      "total_orders": 32,
+      "avg_sales_per_tx": 302.1400146484375,
+      "profit_margin_pct": 4.679999828338623
+    },
+    {
+      "YearMonth": "2015-05",
+      "Region": "West",
+      "total_revenue": 24164.609375,
+      "total_profit": -2320.699951171875,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 68,
+      "avg_sales_per_tx": 355.3599853515625,
+      "profit_margin_pct": -9.600000381469727
+    },
+    {
+      "YearMonth": "2015-06",
+      "Region": "Central",
+      "total_revenue": 13909.0,
+      "total_profit": -101.16000366210938,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 43,
+      "avg_sales_per_tx": 323.4700012207031,
+      "profit_margin_pct": -0.7300000190734863
+    },
+    {
+      "YearMonth": "2015-06",
+      "Region": "East",
+      "total_revenue": 31401.970703125,
+      "total_profit": 59.91999816894531,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 62,
+      "avg_sales_per_tx": 498.44000244140625,
+      "profit_margin_pct": 0.1899999976158142
+    },
+    {
+      "YearMonth": "2015-06",
+      "Region": "South",
+      "total_revenue": 6169.0,
+      "total_profit": -701.489990234375,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 34,
+      "avg_sales_per_tx": 181.44000244140625,
+      "profit_margin_pct": -11.369999885559082
+    },
+    {
+      "YearMonth": "2015-06",
+      "Region": "West",
+      "total_revenue": 29904.7109375,
+      "total_profit": -3860.6201171875,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 66,
+      "avg_sales_per_tx": 453.1000061035156,
+      "profit_margin_pct": -12.90999984741211
+    },
+    {
+      "YearMonth": "2015-07",
+      "Region": "Central",
+      "total_revenue": 16334.8896484375,
+      "total_profit": -1494.7900390625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 51,
+      "avg_sales_per_tx": 320.2900085449219,
+      "profit_margin_pct": -9.149999618530273
+    },
+    {
+      "YearMonth": "2015-07",
+      "Region": "East",
+      "total_revenue": 27171.23046875,
+      "total_profit": -4723.259765625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 59,
+      "avg_sales_per_tx": 460.5299987792969,
+      "profit_margin_pct": -17.3799991607666
+    },
+    {
+      "YearMonth": "2015-07",
+      "Region": "South",
+      "total_revenue": 12793.349609375,
+      "total_profit": 333.9800109863281,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 38,
+      "avg_sales_per_tx": 336.6700134277344,
+      "profit_margin_pct": 2.609999895095825
+    },
+    {
+      "YearMonth": "2015-07",
+      "Region": "West",
+      "total_revenue": 21902.779296875,
+      "total_profit": 954.5999755859375,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 65,
+      "avg_sales_per_tx": 336.9700012207031,
+      "profit_margin_pct": 4.360000133514404
+    },
+    {
+      "YearMonth": "2015-08",
+      "Region": "Central",
+      "total_revenue": 15385.8095703125,
+      "total_profit": 719.1500244140625,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 46,
+      "avg_sales_per_tx": 334.4700012207031,
+      "profit_margin_pct": 4.670000076293945
+    },
+    {
+      "YearMonth": "2015-08",
+      "Region": "East",
+      "total_revenue": 26670.83984375,
+      "total_profit": -3163.93994140625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 62,
+      "avg_sales_per_tx": 430.1700134277344,
+      "profit_margin_pct": -11.859999656677246
+    },
+    {
+      "YearMonth": "2015-08",
+      "Region": "South",
+      "total_revenue": 8610.4501953125,
+      "total_profit": 164.9499969482422,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 32,
+      "avg_sales_per_tx": 269.0799865722656,
+      "profit_margin_pct": 1.9199999570846558
+    },
+    {
+      "YearMonth": "2015-08",
+      "Region": "West",
+      "total_revenue": 28529.720703125,
+      "total_profit": -3387.85009765625,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 72,
+      "avg_sales_per_tx": 396.25,
+      "profit_margin_pct": -11.869999885559082
+    },
+    {
+      "YearMonth": "2015-09",
+      "Region": "Central",
+      "total_revenue": 13996.2001953125,
+      "total_profit": 1749.0799560546875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 42,
+      "avg_sales_per_tx": 333.239990234375,
+      "profit_margin_pct": 12.5
+    },
+    {
+      "YearMonth": "2015-09",
+      "Region": "East",
+      "total_revenue": 36212.2109375,
+      "total_profit": -120.88999938964844,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 70,
+      "avg_sales_per_tx": 517.3200073242188,
+      "profit_margin_pct": -0.33000001311302185
+    },
+    {
+      "YearMonth": "2015-09",
+      "Region": "South",
+      "total_revenue": 10963.8701171875,
+      "total_profit": 46.5,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 29,
+      "avg_sales_per_tx": 378.05999755859375,
+      "profit_margin_pct": 0.41999998688697815
+    },
+    {
+      "YearMonth": "2015-09",
+      "Region": "West",
+      "total_revenue": 32639.560546875,
+      "total_profit": -1058.280029296875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 65,
+      "avg_sales_per_tx": 502.1499938964844,
+      "profit_margin_pct": -3.240000009536743
+    },
+    {
+      "YearMonth": "2015-10",
+      "Region": "Central",
+      "total_revenue": 23752.2109375,
+      "total_profit": 720.0700073242188,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 57,
+      "avg_sales_per_tx": 416.7099914550781,
+      "profit_margin_pct": 3.0299999713897705
+    },
+    {
+      "YearMonth": "2015-10",
+      "Region": "East",
+      "total_revenue": 21126.099609375,
+      "total_profit": 202.94000244140625,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 80,
+      "avg_sales_per_tx": 264.0799865722656,
+      "profit_margin_pct": 0.9599999785423279
+    },
+    {
+      "YearMonth": "2015-10",
+      "Region": "South",
+      "total_revenue": 11320.9404296875,
+      "total_profit": -284.260009765625,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 27,
+      "avg_sales_per_tx": 419.2900085449219,
+      "profit_margin_pct": -2.509999990463257
+    },
+    {
+      "YearMonth": "2015-10",
+      "Region": "West",
+      "total_revenue": 16572.380859375,
+      "total_profit": -1458.47998046875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 49,
+      "avg_sales_per_tx": 338.2099914550781,
+      "profit_margin_pct": -8.800000190734863
+    },
+    {
+      "YearMonth": "2015-11",
+      "Region": "Central",
+      "total_revenue": 11403.919921875,
+      "total_profit": -230.1699981689453,
+      "avg_discount": 0.05999999865889549,
+      "total_orders": 43,
+      "avg_sales_per_tx": 265.2099914550781,
+      "profit_margin_pct": -2.0199999809265137
+    },
+    {
+      "YearMonth": "2015-11",
+      "Region": "East",
+      "total_revenue": 19165.1796875,
+      "total_profit": 61.66999816894531,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 58,
+      "avg_sales_per_tx": 330.42999267578125,
+      "profit_margin_pct": 0.3199999928474426
+    },
+    {
+      "YearMonth": "2015-11",
+      "Region": "South",
+      "total_revenue": 12139.849609375,
+      "total_profit": 76.66000366210938,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 36,
+      "avg_sales_per_tx": 337.2200012207031,
+      "profit_margin_pct": 0.6299999952316284
+    },
+    {
+      "YearMonth": "2015-11",
+      "Region": "West",
+      "total_revenue": 30488.080078125,
+      "total_profit": -947.1300048828125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 69,
+      "avg_sales_per_tx": 441.8599853515625,
+      "profit_margin_pct": -3.109999895095825
+    },
+    {
+      "YearMonth": "2015-12",
+      "Region": "Central",
+      "total_revenue": 22942.779296875,
+      "total_profit": -132.16000366210938,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 49,
+      "avg_sales_per_tx": 458.8599853515625,
+      "profit_margin_pct": -0.5799999833106995
+    },
+    {
+      "YearMonth": "2015-12",
+      "Region": "East",
+      "total_revenue": 23158.029296875,
+      "total_profit": -2749.64990234375,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 60,
+      "avg_sales_per_tx": 385.9700012207031,
+      "profit_margin_pct": -11.869999885559082
+    },
+    {
+      "YearMonth": "2015-12",
+      "Region": "South",
+      "total_revenue": 12880.6904296875,
+      "total_profit": -2844.31005859375,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 27,
+      "avg_sales_per_tx": 477.05999755859375,
+      "profit_margin_pct": -22.079999923706055
+    },
+    {
+      "YearMonth": "2015-12",
+      "Region": "West",
+      "total_revenue": 26344.7109375,
+      "total_profit": 1328.3800048828125,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 75,
+      "avg_sales_per_tx": 351.260009765625,
+      "profit_margin_pct": 5.039999961853027
+    },
+    {
+      "YearMonth": "2016-01",
+      "Region": "Central",
+      "total_revenue": 22409.439453125,
+      "total_profit": -2368.739990234375,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 47,
+      "avg_sales_per_tx": 476.79998779296875,
+      "profit_margin_pct": -10.569999694824219
+    },
+    {
+      "YearMonth": "2016-01",
+      "Region": "East",
+      "total_revenue": 23844.240234375,
+      "total_profit": 2072.4599609375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 69,
+      "avg_sales_per_tx": 345.57000732421875,
+      "profit_margin_pct": 8.6899995803833
+    },
+    {
+      "YearMonth": "2016-01",
+      "Region": "South",
+      "total_revenue": 15342.740234375,
+      "total_profit": 284.6300048828125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 29,
+      "avg_sales_per_tx": 529.0599975585938,
+      "profit_margin_pct": 1.8600000143051147
+    },
+    {
+      "YearMonth": "2016-01",
+      "Region": "West",
+      "total_revenue": 25001.26953125,
+      "total_profit": 940.010009765625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 67,
+      "avg_sales_per_tx": 367.6700134277344,
+      "profit_margin_pct": 3.759999990463257
+    },
+    {
+      "YearMonth": "2016-02",
+      "Region": "Central",
+      "total_revenue": 21628.990234375,
+      "total_profit": -2401.219970703125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 43,
+      "avg_sales_per_tx": 503.0,
+      "profit_margin_pct": -11.100000381469727
+    },
+    {
+      "YearMonth": "2016-02",
+      "Region": "East",
+      "total_revenue": 25744.779296875,
+      "total_profit": 23.950000762939453,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 64,
+      "avg_sales_per_tx": 402.260009765625,
+      "profit_margin_pct": 0.09000000357627869
+    },
+    {
+      "YearMonth": "2016-02",
+      "Region": "South",
+      "total_revenue": 8656.740234375,
+      "total_profit": 638.530029296875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 33,
+      "avg_sales_per_tx": 262.3299865722656,
+      "profit_margin_pct": 7.380000114440918
+    },
+    {
+      "YearMonth": "2016-02",
+      "Region": "West",
+      "total_revenue": 23721.169921875,
+      "total_profit": -1160.22998046875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 59,
+      "avg_sales_per_tx": 402.04998779296875,
+      "profit_margin_pct": -4.889999866485596
+    },
+    {
+      "YearMonth": "2016-03",
+      "Region": "Central",
+      "total_revenue": 13889.08984375,
+      "total_profit": 188.64999389648438,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 38,
+      "avg_sales_per_tx": 365.5,
+      "profit_margin_pct": 1.3600000143051147
+    },
+    {
+      "YearMonth": "2016-03",
+      "Region": "East",
+      "total_revenue": 30596.51953125,
+      "total_profit": 901.6300048828125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 73,
+      "avg_sales_per_tx": 419.1300048828125,
+      "profit_margin_pct": 2.950000047683716
+    },
+    {
+      "YearMonth": "2016-03",
+      "Region": "South",
+      "total_revenue": 15880.9501953125,
+      "total_profit": -311.8999938964844,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 36,
+      "avg_sales_per_tx": 441.1400146484375,
+      "profit_margin_pct": -1.9600000381469727
+    },
+    {
+      "YearMonth": "2016-03",
+      "Region": "West",
+      "total_revenue": 16098.7001953125,
+      "total_profit": 194.60000610351562,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 65,
+      "avg_sales_per_tx": 247.6699981689453,
+      "profit_margin_pct": 1.2100000381469727
+    },
+    {
+      "YearMonth": "2016-04",
+      "Region": "Central",
+      "total_revenue": 22549.83984375,
+      "total_profit": -676.6400146484375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 46,
+      "avg_sales_per_tx": 490.2099914550781,
+      "profit_margin_pct": -3.0
+    },
+    {
+      "YearMonth": "2016-04",
+      "Region": "East",
+      "total_revenue": 20716.900390625,
+      "total_profit": 96.47000122070312,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 59,
+      "avg_sales_per_tx": 351.1300048828125,
+      "profit_margin_pct": 0.4699999988079071
+    },
+    {
+      "YearMonth": "2016-04",
+      "Region": "South",
+      "total_revenue": 19315.76953125,
+      "total_profit": 812.3800048828125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 35,
+      "avg_sales_per_tx": 551.8800048828125,
+      "profit_margin_pct": 4.210000038146973
+    },
+    {
+      "YearMonth": "2016-04",
+      "Region": "West",
+      "total_revenue": 19347.830078125,
+      "total_profit": 1036.81005859375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 66,
+      "avg_sales_per_tx": 293.1499938964844,
+      "profit_margin_pct": 5.360000133514404
+    },
+    {
+      "YearMonth": "2016-05",
+      "Region": "Central",
+      "total_revenue": 26457.279296875,
+      "total_profit": 2179.27001953125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 45,
+      "avg_sales_per_tx": 587.9400024414062,
+      "profit_margin_pct": 8.239999771118164
+    },
+    {
+      "YearMonth": "2016-05",
+      "Region": "East",
+      "total_revenue": 25236.669921875,
+      "total_profit": -3461.77001953125,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 62,
+      "avg_sales_per_tx": 407.0400085449219,
+      "profit_margin_pct": -13.720000267028809
+    },
+    {
+      "YearMonth": "2016-05",
+      "Region": "South",
+      "total_revenue": 16662.25,
+      "total_profit": -932.6099853515625,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 34,
+      "avg_sales_per_tx": 490.07000732421875,
+      "profit_margin_pct": -5.599999904632568
+    },
+    {
+      "YearMonth": "2016-05",
+      "Region": "West",
+      "total_revenue": 26595.130859375,
+      "total_profit": -750.280029296875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 72,
+      "avg_sales_per_tx": 369.3800048828125,
+      "profit_margin_pct": -2.819999933242798
+    },
+    {
+      "YearMonth": "2016-06",
+      "Region": "Central",
+      "total_revenue": 17583.880859375,
+      "total_profit": -794.77001953125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 44,
+      "avg_sales_per_tx": 399.6300048828125,
+      "profit_margin_pct": -4.519999980926514
+    },
+    {
+      "YearMonth": "2016-06",
+      "Region": "East",
+      "total_revenue": 30131.55078125,
+      "total_profit": -2895.860107421875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 65,
+      "avg_sales_per_tx": 463.55999755859375,
+      "profit_margin_pct": -9.609999656677246
+    },
+    {
+      "YearMonth": "2016-06",
+      "Region": "South",
+      "total_revenue": 12631.5,
+      "total_profit": -620.1400146484375,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 28,
+      "avg_sales_per_tx": 451.1199951171875,
+      "profit_margin_pct": -4.909999847412109
+    },
+    {
+      "YearMonth": "2016-06",
+      "Region": "West",
+      "total_revenue": 29751.439453125,
+      "total_profit": 394.4100036621094,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 68,
+      "avg_sales_per_tx": 437.5199890136719,
+      "profit_margin_pct": 1.3300000429153442
+    },
+    {
+      "YearMonth": "2016-07",
+      "Region": "Central",
+      "total_revenue": 16918.890625,
+      "total_profit": -2429.739990234375,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 38,
+      "avg_sales_per_tx": 445.2300109863281,
+      "profit_margin_pct": -14.359999656677246
+    },
+    {
+      "YearMonth": "2016-07",
+      "Region": "East",
+      "total_revenue": 35103.171875,
+      "total_profit": 704.4099731445312,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 65,
+      "avg_sales_per_tx": 540.0499877929688,
+      "profit_margin_pct": 2.009999990463257
+    },
+    {
+      "YearMonth": "2016-07",
+      "Region": "South",
+      "total_revenue": 11280.41015625,
+      "total_profit": 2.1700000762939453,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 33,
+      "avg_sales_per_tx": 341.8299865722656,
+      "profit_margin_pct": 0.019999999552965164
+    },
+    {
+      "YearMonth": "2016-07",
+      "Region": "West",
+      "total_revenue": 29044.55078125,
+      "total_profit": -3085.110107421875,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 77,
+      "avg_sales_per_tx": 377.20001220703125,
+      "profit_margin_pct": -10.619999885559082
+    },
+    {
+      "YearMonth": "2016-08",
+      "Region": "Central",
+      "total_revenue": 19001.119140625,
+      "total_profit": 956.3699951171875,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 56,
+      "avg_sales_per_tx": 339.30999755859375,
+      "profit_margin_pct": 5.03000020980835
+    },
+    {
+      "YearMonth": "2016-08",
+      "Region": "East",
+      "total_revenue": 19070.599609375,
+      "total_profit": -1114.31005859375,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 57,
+      "avg_sales_per_tx": 334.57000732421875,
+      "profit_margin_pct": -5.840000152587891
+    },
+    {
+      "YearMonth": "2016-08",
+      "Region": "South",
+      "total_revenue": 9705.7802734375,
+      "total_profit": -515.4199829101562,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 30,
+      "avg_sales_per_tx": 323.5299987792969,
+      "profit_margin_pct": -5.309999942779541
+    },
+    {
+      "YearMonth": "2016-08",
+      "Region": "West",
+      "total_revenue": 26699.23046875,
+      "total_profit": -738.8699951171875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 70,
+      "avg_sales_per_tx": 381.4200134277344,
+      "profit_margin_pct": -2.7699999809265137
+    },
+    {
+      "YearMonth": "2016-09",
+      "Region": "Central",
+      "total_revenue": 21309.240234375,
+      "total_profit": 111.62999725341797,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 56,
+      "avg_sales_per_tx": 380.5199890136719,
+      "profit_margin_pct": 0.5199999809265137
+    },
+    {
+      "YearMonth": "2016-09",
+      "Region": "East",
+      "total_revenue": 18545.859375,
+      "total_profit": 1330.6800537109375,
+      "avg_discount": 0.07999999821186066,
+      "total_orders": 56,
+      "avg_sales_per_tx": 331.17999267578125,
+      "profit_margin_pct": 7.179999828338623
+    },
+    {
+      "YearMonth": "2016-09",
+      "Region": "South",
+      "total_revenue": 7423.52001953125,
+      "total_profit": -1396.3699951171875,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 19,
+      "avg_sales_per_tx": 390.7099914550781,
+      "profit_margin_pct": -18.809999465942383
+    },
+    {
+      "YearMonth": "2016-09",
+      "Region": "West",
+      "total_revenue": 36025.23828125,
+      "total_profit": -4410.4599609375,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 74,
+      "avg_sales_per_tx": 486.8299865722656,
+      "profit_margin_pct": -12.239999771118164
+    },
+    {
+      "YearMonth": "2016-10",
+      "Region": "Central",
+      "total_revenue": 21678.98046875,
+      "total_profit": 847.4099731445312,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 44,
+      "avg_sales_per_tx": 492.70001220703125,
+      "profit_margin_pct": 3.9100000858306885
+    },
+    {
+      "YearMonth": "2016-10",
+      "Region": "East",
+      "total_revenue": 37981.171875,
+      "total_profit": 1595.0899658203125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 66,
+      "avg_sales_per_tx": 575.469970703125,
+      "profit_margin_pct": 4.199999809265137
+    },
+    {
+      "YearMonth": "2016-10",
+      "Region": "South",
+      "total_revenue": 8811.0703125,
+      "total_profit": 1085.469970703125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 38,
+      "avg_sales_per_tx": 231.8699951171875,
+      "profit_margin_pct": 12.319999694824219
+    },
+    {
+      "YearMonth": "2016-10",
+      "Region": "West",
+      "total_revenue": 27378.080078125,
+      "total_profit": 1230.0400390625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 65,
+      "avg_sales_per_tx": 421.20001220703125,
+      "profit_margin_pct": 4.489999771118164
+    },
+    {
+      "YearMonth": "2016-11",
+      "Region": "Central",
+      "total_revenue": 18289.560546875,
+      "total_profit": 347.19000244140625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 47,
+      "avg_sales_per_tx": 389.1400146484375,
+      "profit_margin_pct": 1.899999976158142
+    },
+    {
+      "YearMonth": "2016-11",
+      "Region": "East",
+      "total_revenue": 30585.6796875,
+      "total_profit": 1294.7099609375,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 66,
+      "avg_sales_per_tx": 463.4200134277344,
+      "profit_margin_pct": 4.230000019073486
+    },
+    {
+      "YearMonth": "2016-11",
+      "Region": "South",
+      "total_revenue": 8268.740234375,
+      "total_profit": 332.92999267578125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 32,
+      "avg_sales_per_tx": 258.3999938964844,
+      "profit_margin_pct": 4.03000020980835
+    },
+    {
+      "YearMonth": "2016-11",
+      "Region": "West",
+      "total_revenue": 17074.619140625,
+      "total_profit": -924.0999755859375,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 61,
+      "avg_sales_per_tx": 279.9100036621094,
+      "profit_margin_pct": -5.409999847412109
+    },
+    {
+      "YearMonth": "2016-12",
+      "Region": "Central",
+      "total_revenue": 24981.6796875,
+      "total_profit": 2768.60009765625,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 41,
+      "avg_sales_per_tx": 609.3099975585938,
+      "profit_margin_pct": 11.079999923706055
+    },
+    {
+      "YearMonth": "2016-12",
+      "Region": "East",
+      "total_revenue": 33782.69921875,
+      "total_profit": 1660.6400146484375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 62,
+      "avg_sales_per_tx": 544.8800048828125,
+      "profit_margin_pct": 4.920000076293945
+    },
+    {
+      "YearMonth": "2016-12",
+      "Region": "South",
+      "total_revenue": 9274.3896484375,
+      "total_profit": -493.5899963378906,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 33,
+      "avg_sales_per_tx": 281.0400085449219,
+      "profit_margin_pct": -5.320000171661377
+    },
+    {
+      "YearMonth": "2016-12",
+      "Region": "West",
+      "total_revenue": 31164.029296875,
+      "total_profit": -289.6000061035156,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 76,
+      "avg_sales_per_tx": 410.04998779296875,
+      "profit_margin_pct": -0.9300000071525574
+    },
+    {
+      "YearMonth": "2017-01",
+      "Region": "Central",
+      "total_revenue": 20509.5703125,
+      "total_profit": -2613.070068359375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 45,
+      "avg_sales_per_tx": 455.7699890136719,
+      "profit_margin_pct": -12.739999771118164
+    },
+    {
+      "YearMonth": "2017-01",
+      "Region": "East",
+      "total_revenue": 24277.33984375,
+      "total_profit": -448.5199890136719,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 63,
+      "avg_sales_per_tx": 385.3500061035156,
+      "profit_margin_pct": -1.850000023841858
+    },
+    {
+      "YearMonth": "2017-01",
+      "Region": "South",
+      "total_revenue": 18619.669921875,
+      "total_profit": 889.7100219726562,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 37,
+      "avg_sales_per_tx": 503.2300109863281,
+      "profit_margin_pct": 4.78000020980835
+    },
+    {
+      "YearMonth": "2017-01",
+      "Region": "West",
+      "total_revenue": 20833.259765625,
+      "total_profit": -2075.429931640625,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 68,
+      "avg_sales_per_tx": 306.3699951171875,
+      "profit_margin_pct": -9.960000038146973
+    },
+    {
+      "YearMonth": "2017-02",
+      "Region": "Central",
+      "total_revenue": 11558.6796875,
+      "total_profit": 1033.52001953125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 38,
+      "avg_sales_per_tx": 304.17999267578125,
+      "profit_margin_pct": 8.9399995803833
+    },
+    {
+      "YearMonth": "2017-02",
+      "Region": "East",
+      "total_revenue": 33358.01171875,
+      "total_profit": 2279.6201171875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 73,
+      "avg_sales_per_tx": 456.9599914550781,
+      "profit_margin_pct": 6.829999923706055
+    },
+    {
+      "YearMonth": "2017-02",
+      "Region": "South",
+      "total_revenue": 23688.2890625,
+      "total_profit": 531.25,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 27,
+      "avg_sales_per_tx": 877.3400268554688,
+      "profit_margin_pct": 2.240000009536743
+    },
+    {
+      "YearMonth": "2017-02",
+      "Region": "West",
+      "total_revenue": 29957.349609375,
+      "total_profit": 243.05999755859375,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 54,
+      "avg_sales_per_tx": 554.77001953125,
+      "profit_margin_pct": 0.8100000023841858
+    },
+    {
+      "YearMonth": "2017-03",
+      "Region": "Central",
+      "total_revenue": 11260.01953125,
+      "total_profit": -240.14999389648438,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 33,
+      "avg_sales_per_tx": 341.2099914550781,
+      "profit_margin_pct": -2.130000114440918
+    },
+    {
+      "YearMonth": "2017-03",
+      "Region": "East",
+      "total_revenue": 30912.169921875,
+      "total_profit": 1693.050048828125,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 64,
+      "avg_sales_per_tx": 483.0,
+      "profit_margin_pct": 5.480000019073486
+    },
+    {
+      "YearMonth": "2017-03",
+      "Region": "South",
+      "total_revenue": 13707.6796875,
+      "total_profit": 602.8400268554688,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 32,
+      "avg_sales_per_tx": 428.3599853515625,
+      "profit_margin_pct": 4.400000095367432
+    },
+    {
+      "YearMonth": "2017-03",
+      "Region": "West",
+      "total_revenue": 44970.69140625,
+      "total_profit": 3352.889892578125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 84,
+      "avg_sales_per_tx": 535.3699951171875,
+      "profit_margin_pct": 7.460000038146973
+    },
+    {
+      "YearMonth": "2017-04",
+      "Region": "Central",
+      "total_revenue": 23885.6796875,
+      "total_profit": 332.45001220703125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 53,
+      "avg_sales_per_tx": 450.6700134277344,
+      "profit_margin_pct": 1.3899999856948853
+    },
+    {
+      "YearMonth": "2017-04",
+      "Region": "East",
+      "total_revenue": 19225.140625,
+      "total_profit": -1818.0699462890625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 52,
+      "avg_sales_per_tx": 369.7099914550781,
+      "profit_margin_pct": -9.460000038146973
+    },
+    {
+      "YearMonth": "2017-04",
+      "Region": "South",
+      "total_revenue": 13911.7802734375,
+      "total_profit": -289.2099914550781,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 35,
+      "avg_sales_per_tx": 397.4800109863281,
+      "profit_margin_pct": -2.0799999237060547
+    },
+    {
+      "YearMonth": "2017-04",
+      "Region": "West",
+      "total_revenue": 30612.69921875,
+      "total_profit": 340.2200012207031,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 65,
+      "avg_sales_per_tx": 470.9599914550781,
+      "profit_margin_pct": 1.1100000143051147
+    },
+    {
+      "YearMonth": "2017-05",
+      "Region": "Central",
+      "total_revenue": 16191.66015625,
+      "total_profit": -411.1600036621094,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 40,
+      "avg_sales_per_tx": 404.7900085449219,
+      "profit_margin_pct": -2.5399999618530273
+    },
+    {
+      "YearMonth": "2017-05",
+      "Region": "East",
+      "total_revenue": 24796.400390625,
+      "total_profit": 1213.6099853515625,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 74,
+      "avg_sales_per_tx": 335.0899963378906,
+      "profit_margin_pct": 4.889999866485596
+    },
+    {
+      "YearMonth": "2017-05",
+      "Region": "South",
+      "total_revenue": 14464.48046875,
+      "total_profit": -367.5,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 31,
+      "avg_sales_per_tx": 466.6000061035156,
+      "profit_margin_pct": -2.5399999618530273
+    },
+    {
+      "YearMonth": "2017-05",
+      "Region": "West",
+      "total_revenue": 18182.7109375,
+      "total_profit": -37.25,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 68,
+      "avg_sales_per_tx": 267.3900146484375,
+      "profit_margin_pct": -0.20000000298023224
+    },
+    {
+      "YearMonth": "2017-06",
+      "Region": "Central",
+      "total_revenue": 25125.73046875,
+      "total_profit": -802.9299926757812,
+      "avg_discount": 0.2199999988079071,
+      "total_orders": 45,
+      "avg_sales_per_tx": 558.3499755859375,
+      "profit_margin_pct": -3.200000047683716
+    },
+    {
+      "YearMonth": "2017-06",
+      "Region": "East",
+      "total_revenue": 23432.029296875,
+      "total_profit": 2833.169921875,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 58,
+      "avg_sales_per_tx": 404.0,
+      "profit_margin_pct": 12.09000015258789
+    },
+    {
+      "YearMonth": "2017-06",
+      "Region": "South",
+      "total_revenue": 15049.6103515625,
+      "total_profit": 411.20001220703125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 34,
+      "avg_sales_per_tx": 442.6400146484375,
+      "profit_margin_pct": 2.7300000190734863
+    },
+    {
+      "YearMonth": "2017-06",
+      "Region": "West",
+      "total_revenue": 27526.970703125,
+      "total_profit": 1482.0400390625,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 69,
+      "avg_sales_per_tx": 398.94000244140625,
+      "profit_margin_pct": 5.380000114440918
+    },
+    {
+      "YearMonth": "2017-07",
+      "Region": "Central",
+      "total_revenue": 17220.400390625,
+      "total_profit": 1752.9200439453125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 36,
+      "avg_sales_per_tx": 478.3399963378906,
+      "profit_margin_pct": 10.180000305175781
+    },
+    {
+      "YearMonth": "2017-07",
+      "Region": "East",
+      "total_revenue": 24951.0390625,
+      "total_profit": 1940.280029296875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 63,
+      "avg_sales_per_tx": 396.04998779296875,
+      "profit_margin_pct": 7.78000020980835
+    },
+    {
+      "YearMonth": "2017-07",
+      "Region": "South",
+      "total_revenue": 15978.919921875,
+      "total_profit": 1485.97998046875,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 42,
+      "avg_sales_per_tx": 380.45001220703125,
+      "profit_margin_pct": 9.300000190734863
+    },
+    {
+      "YearMonth": "2017-07",
+      "Region": "West",
+      "total_revenue": 26166.5,
+      "total_profit": -1249.0,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 71,
+      "avg_sales_per_tx": 368.5400085449219,
+      "profit_margin_pct": -4.769999980926514
+    },
+    {
+      "YearMonth": "2017-08",
+      "Region": "Central",
+      "total_revenue": 10732.8798828125,
+      "total_profit": -268.7900085449219,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 43,
+      "avg_sales_per_tx": 249.60000610351562,
+      "profit_margin_pct": -2.5
+    },
+    {
+      "YearMonth": "2017-08",
+      "Region": "East",
+      "total_revenue": 25259.7890625,
+      "total_profit": 1178.550048828125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 59,
+      "avg_sales_per_tx": 428.1300048828125,
+      "profit_margin_pct": 4.670000076293945
+    },
+    {
+      "YearMonth": "2017-08",
+      "Region": "South",
+      "total_revenue": 17607.48046875,
+      "total_profit": -1169.7099609375,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 41,
+      "avg_sales_per_tx": 429.45001220703125,
+      "profit_margin_pct": -6.639999866485596
+    },
+    {
+      "YearMonth": "2017-08",
+      "Region": "West",
+      "total_revenue": 23557.380859375,
+      "total_profit": -317.2099914550781,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 70,
+      "avg_sales_per_tx": 336.5299987792969,
+      "profit_margin_pct": -1.350000023841858
+    },
+    {
+      "YearMonth": "2017-09",
+      "Region": "Central",
+      "total_revenue": 19813.939453125,
+      "total_profit": -587.77001953125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 47,
+      "avg_sales_per_tx": 421.57000732421875,
+      "profit_margin_pct": -2.9700000286102295
+    },
+    {
+      "YearMonth": "2017-09",
+      "Region": "East",
+      "total_revenue": 25326.400390625,
+      "total_profit": -3318.830078125,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 64,
+      "avg_sales_per_tx": 395.7200012207031,
+      "profit_margin_pct": -13.100000381469727
+    },
+    {
+      "YearMonth": "2017-09",
+      "Region": "South",
+      "total_revenue": 10732.3798828125,
+      "total_profit": 1271.8299560546875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 25,
+      "avg_sales_per_tx": 429.29998779296875,
+      "profit_margin_pct": 11.850000381469727
+    },
+    {
+      "YearMonth": "2017-09",
+      "Region": "West",
+      "total_revenue": 25182.380859375,
+      "total_profit": -1820.72998046875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 70,
+      "avg_sales_per_tx": 359.75,
+      "profit_margin_pct": -7.230000019073486
+    },
+    {
+      "YearMonth": "2017-10",
+      "Region": "Central",
+      "total_revenue": 26959.759765625,
+      "total_profit": -1379.0799560546875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 49,
+      "avg_sales_per_tx": 550.2000122070312,
+      "profit_margin_pct": -5.119999885559082
+    },
+    {
+      "YearMonth": "2017-10",
+      "Region": "East",
+      "total_revenue": 28063.560546875,
+      "total_profit": 5231.72021484375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 69,
+      "avg_sales_per_tx": 406.7200012207031,
+      "profit_margin_pct": 18.639999389648438
+    },
+    {
+      "YearMonth": "2017-10",
+      "Region": "South",
+      "total_revenue": 12061.9501953125,
+      "total_profit": 405.20001220703125,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 39,
+      "avg_sales_per_tx": 309.2799987792969,
+      "profit_margin_pct": 3.359999895095825
+    },
+    {
+      "YearMonth": "2017-10",
+      "Region": "West",
+      "total_revenue": 16998.5,
+      "total_profit": -1072.1300048828125,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 55,
+      "avg_sales_per_tx": 309.05999755859375,
+      "profit_margin_pct": -6.309999942779541
+    },
+    {
+      "YearMonth": "2017-11",
+      "Region": "Central",
+      "total_revenue": 22016.640625,
+      "total_profit": -1779.9200439453125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 55,
+      "avg_sales_per_tx": 400.29998779296875,
+      "profit_margin_pct": -8.079999923706055
+    },
+    {
+      "YearMonth": "2017-11",
+      "Region": "East",
+      "total_revenue": 19495.0,
+      "total_profit": -1647.8199462890625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 68,
+      "avg_sales_per_tx": 286.69000244140625,
+      "profit_margin_pct": -8.449999809265137
+    },
+    {
+      "YearMonth": "2017-11",
+      "Region": "South",
+      "total_revenue": 11297.9501953125,
+      "total_profit": -143.1199951171875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 23,
+      "avg_sales_per_tx": 491.2200012207031,
+      "profit_margin_pct": -1.2699999809265137
+    },
+    {
+      "YearMonth": "2017-11",
+      "Region": "West",
+      "total_revenue": 24820.689453125,
+      "total_profit": 522.8300170898438,
+      "avg_discount": 0.20000000298023224,
+      "total_orders": 60,
+      "avg_sales_per_tx": 413.67999267578125,
+      "profit_margin_pct": 2.109999895095825
+    },
+    {
+      "YearMonth": "2017-12",
+      "Region": "Central",
+      "total_revenue": 19708.810546875,
+      "total_profit": -481.55999755859375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 50,
+      "avg_sales_per_tx": 394.17999267578125,
+      "profit_margin_pct": -2.440000057220459
+    },
+    {
+      "YearMonth": "2017-12",
+      "Region": "East",
+      "total_revenue": 26995.8203125,
+      "total_profit": 1460.6600341796875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 69,
+      "avg_sales_per_tx": 391.239990234375,
+      "profit_margin_pct": 5.409999847412109
+    },
+    {
+      "YearMonth": "2017-12",
+      "Region": "South",
+      "total_revenue": 14317.5703125,
+      "total_profit": 623.6199951171875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 29,
+      "avg_sales_per_tx": 493.7099914550781,
+      "profit_margin_pct": 4.360000133514404
+    },
+    {
+      "YearMonth": "2017-12",
+      "Region": "West",
+      "total_revenue": 27807.44921875,
+      "total_profit": 1038.9300537109375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 65,
+      "avg_sales_per_tx": 427.80999755859375,
+      "profit_margin_pct": 3.740000009536743
+    },
+    {
+      "YearMonth": "2018-01",
+      "Region": "Central",
+      "total_revenue": 20276.310546875,
+      "total_profit": 1483.9599609375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 46,
+      "avg_sales_per_tx": 440.7900085449219,
+      "profit_margin_pct": 7.320000171661377
+    },
+    {
+      "YearMonth": "2018-01",
+      "Region": "East",
+      "total_revenue": 29815.73046875,
+      "total_profit": 274.6600036621094,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 69,
+      "avg_sales_per_tx": 432.1099853515625,
+      "profit_margin_pct": 0.9200000166893005
+    },
+    {
+      "YearMonth": "2018-01",
+      "Region": "South",
+      "total_revenue": 15570.1103515625,
+      "total_profit": 381.8599853515625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 44,
+      "avg_sales_per_tx": 353.8699951171875,
+      "profit_margin_pct": 2.450000047683716
+    },
+    {
+      "YearMonth": "2018-01",
+      "Region": "West",
+      "total_revenue": 28544.810546875,
+      "total_profit": 742.8599853515625,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 53,
+      "avg_sales_per_tx": 538.5800170898438,
+      "profit_margin_pct": 2.5999999046325684
+    },
+    {
+      "YearMonth": "2018-02",
+      "Region": "Central",
+      "total_revenue": 15967.98046875,
+      "total_profit": -2347.72998046875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 40,
+      "avg_sales_per_tx": 399.20001220703125,
+      "profit_margin_pct": -14.699999809265137
+    },
+    {
+      "YearMonth": "2018-02",
+      "Region": "East",
+      "total_revenue": 27376.580078125,
+      "total_profit": -3068.47998046875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 52,
+      "avg_sales_per_tx": 526.469970703125,
+      "profit_margin_pct": -11.210000038146973
+    },
+    {
+      "YearMonth": "2018-02",
+      "Region": "South",
+      "total_revenue": 12061.5400390625,
+      "total_profit": 671.1400146484375,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 31,
+      "avg_sales_per_tx": 389.0799865722656,
+      "profit_margin_pct": 5.559999942779541
+    },
+    {
+      "YearMonth": "2018-02",
+      "Region": "West",
+      "total_revenue": 26270.3203125,
+      "total_profit": -467.6700134277344,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 69,
+      "avg_sales_per_tx": 380.7300109863281,
+      "profit_margin_pct": -1.7799999713897705
+    },
+    {
+      "YearMonth": "2018-03",
+      "Region": "Central",
+      "total_revenue": 8716.98046875,
+      "total_profit": -272.0199890136719,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 42,
+      "avg_sales_per_tx": 207.5500030517578,
+      "profit_margin_pct": -3.119999885559082
+    },
+    {
+      "YearMonth": "2018-03",
+      "Region": "East",
+      "total_revenue": 19238.05078125,
+      "total_profit": -477.0299987792969,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 61,
+      "avg_sales_per_tx": 315.3800048828125,
+      "profit_margin_pct": -2.4800000190734863
+    },
+    {
+      "YearMonth": "2018-03",
+      "Region": "South",
+      "total_revenue": 21660.669921875,
+      "total_profit": 2605.0400390625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 43,
+      "avg_sales_per_tx": 503.739990234375,
+      "profit_margin_pct": 12.029999732971191
+    },
+    {
+      "YearMonth": "2018-03",
+      "Region": "West",
+      "total_revenue": 30514.2890625,
+      "total_profit": 848.5999755859375,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 67,
+      "avg_sales_per_tx": 455.44000244140625,
+      "profit_margin_pct": 2.7799999713897705
+    },
+    {
+      "YearMonth": "2018-04",
+      "Region": "Central",
+      "total_revenue": 18639.140625,
+      "total_profit": 1253.0899658203125,
+      "avg_discount": 0.1899999976158142,
+      "total_orders": 43,
+      "avg_sales_per_tx": 433.4700012207031,
+      "profit_margin_pct": 6.71999979019165
+    },
+    {
+      "YearMonth": "2018-04",
+      "Region": "East",
+      "total_revenue": 32009.740234375,
+      "total_profit": -1481.6199951171875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 72,
+      "avg_sales_per_tx": 444.5799865722656,
+      "profit_margin_pct": -4.630000114440918
+    },
+    {
+      "YearMonth": "2018-04",
+      "Region": "South",
+      "total_revenue": 15320.990234375,
+      "total_profit": -204.13999938964844,
+      "avg_discount": 0.07999999821186066,
+      "total_orders": 31,
+      "avg_sales_per_tx": 494.2300109863281,
+      "profit_margin_pct": -1.3300000429153442
+    },
+    {
+      "YearMonth": "2018-04",
+      "Region": "West",
+      "total_revenue": 32680.83984375,
+      "total_profit": 4024.72998046875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 60,
+      "avg_sales_per_tx": 544.6799926757812,
+      "profit_margin_pct": 12.319999694824219
+    },
+    {
+      "YearMonth": "2018-05",
+      "Region": "Central",
+      "total_revenue": 30030.609375,
+      "total_profit": 590.25,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 59,
+      "avg_sales_per_tx": 508.989990234375,
+      "profit_margin_pct": 1.9700000286102295
+    },
+    {
+      "YearMonth": "2018-05",
+      "Region": "East",
+      "total_revenue": 32334.7890625,
+      "total_profit": -580.4600219726562,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 62,
+      "avg_sales_per_tx": 521.530029296875,
+      "profit_margin_pct": -1.7999999523162842
+    },
+    {
+      "YearMonth": "2018-05",
+      "Region": "South",
+      "total_revenue": 11112.2001953125,
+      "total_profit": -359.5400085449219,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 26,
+      "avg_sales_per_tx": 427.3900146484375,
+      "profit_margin_pct": -3.240000009536743
+    },
+    {
+      "YearMonth": "2018-05",
+      "Region": "West",
+      "total_revenue": 26783.0703125,
+      "total_profit": -584.489990234375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 65,
+      "avg_sales_per_tx": 412.04998779296875,
+      "profit_margin_pct": -2.180000066757202
+    },
+    {
+      "YearMonth": "2018-06",
+      "Region": "Central",
+      "total_revenue": 22702.169921875,
+      "total_profit": -870.469970703125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 53,
+      "avg_sales_per_tx": 428.3399963378906,
+      "profit_margin_pct": -3.8299999237060547
+    },
+    {
+      "YearMonth": "2018-06",
+      "Region": "East",
+      "total_revenue": 25597.140625,
+      "total_profit": 1584.530029296875,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 61,
+      "avg_sales_per_tx": 419.6300048828125,
+      "profit_margin_pct": 6.190000057220459
+    },
+    {
+      "YearMonth": "2018-06",
+      "Region": "South",
+      "total_revenue": 12735.6201171875,
+      "total_profit": -1375.52001953125,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 43,
+      "avg_sales_per_tx": 296.17999267578125,
+      "profit_margin_pct": -10.800000190734863
+    },
+    {
+      "YearMonth": "2018-06",
+      "Region": "West",
+      "total_revenue": 20748.919921875,
+      "total_profit": 1660.47998046875,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 49,
+      "avg_sales_per_tx": 423.45001220703125,
+      "profit_margin_pct": 8.0
+    },
+    {
+      "YearMonth": "2018-07",
+      "Region": "Central",
+      "total_revenue": 10492.73046875,
+      "total_profit": 29.309999465942383,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 42,
+      "avg_sales_per_tx": 249.8300018310547,
+      "profit_margin_pct": 0.2800000011920929
+    },
+    {
+      "YearMonth": "2018-07",
+      "Region": "East",
+      "total_revenue": 20379.759765625,
+      "total_profit": -507.8500061035156,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 55,
+      "avg_sales_per_tx": 370.5400085449219,
+      "profit_margin_pct": -2.490000009536743
+    },
+    {
+      "YearMonth": "2018-07",
+      "Region": "South",
+      "total_revenue": 19551.759765625,
+      "total_profit": -969.780029296875,
+      "avg_discount": 0.20000000298023224,
+      "total_orders": 36,
+      "avg_sales_per_tx": 543.0999755859375,
+      "profit_margin_pct": -4.960000038146973
+    },
+    {
+      "YearMonth": "2018-07",
+      "Region": "West",
+      "total_revenue": 32041.19921875,
+      "total_profit": 499.5,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 80,
+      "avg_sales_per_tx": 400.5199890136719,
+      "profit_margin_pct": 1.559999942779541
+    },
+    {
+      "YearMonth": "2018-08",
+      "Region": "Central",
+      "total_revenue": 15591.0703125,
+      "total_profit": 1589.1099853515625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 47,
+      "avg_sales_per_tx": 331.7200012207031,
+      "profit_margin_pct": 10.1899995803833
+    },
+    {
+      "YearMonth": "2018-08",
+      "Region": "East",
+      "total_revenue": 33557.8515625,
+      "total_profit": -5201.02978515625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 67,
+      "avg_sales_per_tx": 500.8599853515625,
+      "profit_margin_pct": -15.5
+    },
+    {
+      "YearMonth": "2018-08",
+      "Region": "South",
+      "total_revenue": 14779.1201171875,
+      "total_profit": -624.2100219726562,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 30,
+      "avg_sales_per_tx": 492.6400146484375,
+      "profit_margin_pct": -4.21999979019165
+    },
+    {
+      "YearMonth": "2018-08",
+      "Region": "West",
+      "total_revenue": 19505.310546875,
+      "total_profit": -1752.77001953125,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 68,
+      "avg_sales_per_tx": 286.8399963378906,
+      "profit_margin_pct": -8.989999771118164
+    },
+    {
+      "YearMonth": "2018-09",
+      "Region": "Central",
+      "total_revenue": 21230.279296875,
+      "total_profit": 1797.4200439453125,
+      "avg_discount": 0.10000000149011612,
+      "total_orders": 50,
+      "avg_sales_per_tx": 424.6099853515625,
+      "profit_margin_pct": 8.470000267028809
+    },
+    {
+      "YearMonth": "2018-09",
+      "Region": "East",
+      "total_revenue": 23605.0,
+      "total_profit": -2131.949951171875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 61,
+      "avg_sales_per_tx": 386.9700012207031,
+      "profit_margin_pct": -9.029999732971191
+    },
+    {
+      "YearMonth": "2018-09",
+      "Region": "South",
+      "total_revenue": 11796.8798828125,
+      "total_profit": -523.1599731445312,
+      "avg_discount": 0.2199999988079071,
+      "total_orders": 31,
+      "avg_sales_per_tx": 380.5400085449219,
+      "profit_margin_pct": -4.429999828338623
+    },
+    {
+      "YearMonth": "2018-09",
+      "Region": "West",
+      "total_revenue": 25077.220703125,
+      "total_profit": 950.9400024414062,
+      "avg_discount": 0.09000000357627869,
+      "total_orders": 64,
+      "avg_sales_per_tx": 391.8299865722656,
+      "profit_margin_pct": 3.7899999618530273
+    },
+    {
+      "YearMonth": "2018-10",
+      "Region": "Central",
+      "total_revenue": 22468.30078125,
+      "total_profit": 1852.6099853515625,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 61,
+      "avg_sales_per_tx": 368.3299865722656,
+      "profit_margin_pct": 8.25
+    },
+    {
+      "YearMonth": "2018-10",
+      "Region": "East",
+      "total_revenue": 29805.0,
+      "total_profit": 2069.72998046875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 55,
+      "avg_sales_per_tx": 541.9099731445312,
+      "profit_margin_pct": 6.940000057220459
+    },
+    {
+      "YearMonth": "2018-10",
+      "Region": "South",
+      "total_revenue": 7315.990234375,
+      "total_profit": 1197.7099609375,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 36,
+      "avg_sales_per_tx": 203.22000122070312,
+      "profit_margin_pct": 16.3700008392334
+    },
+    {
+      "YearMonth": "2018-10",
+      "Region": "West",
+      "total_revenue": 25233.970703125,
+      "total_profit": 299.8399963378906,
+      "avg_discount": 0.1599999964237213,
+      "total_orders": 61,
+      "avg_sales_per_tx": 413.6700134277344,
+      "profit_margin_pct": 1.190000057220459
+    },
+    {
+      "YearMonth": "2018-11",
+      "Region": "Central",
+      "total_revenue": 15007.8701171875,
+      "total_profit": -886.2999877929688,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 54,
+      "avg_sales_per_tx": 277.9200134277344,
+      "profit_margin_pct": -5.909999847412109
+    },
+    {
+      "YearMonth": "2018-11",
+      "Region": "East",
+      "total_revenue": 20609.939453125,
+      "total_profit": -1540.239990234375,
+      "avg_discount": 0.10999999940395355,
+      "total_orders": 59,
+      "avg_sales_per_tx": 343.5,
+      "profit_margin_pct": -7.46999979019165
+    },
+    {
+      "YearMonth": "2018-11",
+      "Region": "South",
+      "total_revenue": 13143.83984375,
+      "total_profit": -1931.800048828125,
+      "avg_discount": 0.2199999988079071,
+      "total_orders": 22,
+      "avg_sales_per_tx": 597.4500122070312,
+      "profit_margin_pct": -14.699999809265137
+    },
+    {
+      "YearMonth": "2018-11",
+      "Region": "West",
+      "total_revenue": 24294.2109375,
+      "total_profit": 1248.0699462890625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 70,
+      "avg_sales_per_tx": 347.05999755859375,
+      "profit_margin_pct": 5.139999866485596
+    },
+    {
+      "YearMonth": "2018-12",
+      "Region": "Central",
+      "total_revenue": 15203.9296875,
+      "total_profit": -1372.0899658203125,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 41,
+      "avg_sales_per_tx": 370.8299865722656,
+      "profit_margin_pct": -9.020000457763672
+    },
+    {
+      "YearMonth": "2018-12",
+      "Region": "East",
+      "total_revenue": 32336.400390625,
+      "total_profit": 3534.6298828125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 66,
+      "avg_sales_per_tx": 489.95001220703125,
+      "profit_margin_pct": 10.930000305175781
+    },
+    {
+      "YearMonth": "2018-12",
+      "Region": "South",
+      "total_revenue": 9401.7802734375,
+      "total_profit": -1328.800048828125,
+      "avg_discount": 0.17000000178813934,
+      "total_orders": 31,
+      "avg_sales_per_tx": 303.2799987792969,
+      "profit_margin_pct": -14.130000114440918
+    },
+    {
+      "YearMonth": "2018-12",
+      "Region": "West",
+      "total_revenue": 14374.7001953125,
+      "total_profit": 526.6900024414062,
+      "avg_discount": 0.18000000715255737,
+      "total_orders": 61,
+      "avg_sales_per_tx": 235.64999389648438,
+      "profit_margin_pct": 3.6600000858306885
+    }
+  ],
+  "monthly_category": [
+    {
+      "YearMonth": "2015-01",
+      "Category": "Furniture",
+      "total_revenue": 12006.990234375,
+      "total_profit": -406.4200134277344,
+      "total_orders": 35,
+      "profit_margin_pct": -3.380000114440918
+    },
+    {
+      "YearMonth": "2015-01",
+      "Category": "Office Supplies",
+      "total_revenue": 6530.7099609375,
+      "total_profit": 326.8699951171875,
+      "total_orders": 92,
+      "profit_margin_pct": 5.010000228881836
+    },
+    {
+      "YearMonth": "2015-01",
+      "Category": "Technology",
+      "total_revenue": 63269.078125,
+      "total_profit": -33.08000183105469,
+      "total_orders": 72,
+      "profit_margin_pct": -0.05000000074505806
+    },
+    {
+      "YearMonth": "2015-02",
+      "Category": "Furniture",
+      "total_revenue": 14391.9404296875,
+      "total_profit": -963.4299926757812,
+      "total_orders": 41,
+      "profit_margin_pct": -6.690000057220459
+    },
+    {
+      "YearMonth": "2015-02",
+      "Category": "Office Supplies",
+      "total_revenue": 3722.469970703125,
+      "total_profit": 98.6500015258789,
+      "total_orders": 75,
+      "profit_margin_pct": 2.6500000953674316
+    },
+    {
+      "YearMonth": "2015-02",
+      "Category": "Technology",
+      "total_revenue": 68777.9375,
+      "total_profit": 6963.240234375,
+      "total_orders": 76,
+      "profit_margin_pct": 10.119999885559082
+    },
+    {
+      "YearMonth": "2015-03",
+      "Category": "Furniture",
+      "total_revenue": 17934.330078125,
+      "total_profit": -920.3699951171875,
+      "total_orders": 46,
+      "profit_margin_pct": -5.130000114440918
+    },
+    {
+      "YearMonth": "2015-03",
+      "Category": "Office Supplies",
+      "total_revenue": 5924.41015625,
+      "total_profit": 56.959999084472656,
+      "total_orders": 80,
+      "profit_margin_pct": 0.9599999785423279
+    },
+    {
+      "YearMonth": "2015-03",
+      "Category": "Technology",
+      "total_revenue": 60912.8203125,
+      "total_profit": 1100.0799560546875,
+      "total_orders": 86,
+      "profit_margin_pct": 1.809999942779541
+    },
+    {
+      "YearMonth": "2015-04",
+      "Category": "Furniture",
+      "total_revenue": 16895.2109375,
+      "total_profit": -1625.25,
+      "total_orders": 40,
+      "profit_margin_pct": -9.619999885559082
+    },
+    {
+      "YearMonth": "2015-04",
+      "Category": "Office Supplies",
+      "total_revenue": 5675.56982421875,
+      "total_profit": -82.44000244140625,
+      "total_orders": 78,
+      "profit_margin_pct": -1.4500000476837158
+    },
+    {
+      "YearMonth": "2015-04",
+      "Category": "Technology",
+      "total_revenue": 75732.359375,
+      "total_profit": -3045.219970703125,
+      "total_orders": 88,
+      "profit_margin_pct": -4.019999980926514
+    },
+    {
+      "YearMonth": "2015-05",
+      "Category": "Furniture",
+      "total_revenue": 20308.51953125,
+      "total_profit": -1906.5699462890625,
+      "total_orders": 46,
+      "profit_margin_pct": -9.390000343322754
+    },
+    {
+      "YearMonth": "2015-05",
+      "Category": "Office Supplies",
+      "total_revenue": 6552.1298828125,
+      "total_profit": 27.110000610351562,
+      "total_orders": 84,
+      "profit_margin_pct": 0.4099999964237213
+    },
+    {
+      "YearMonth": "2015-05",
+      "Category": "Technology",
+      "total_revenue": 67639.203125,
+      "total_profit": 2153.27001953125,
+      "total_orders": 82,
+      "profit_margin_pct": 3.180000066757202
+    },
+    {
+      "YearMonth": "2015-06",
+      "Category": "Furniture",
+      "total_revenue": 17774.060546875,
+      "total_profit": -1997.9000244140625,
+      "total_orders": 48,
+      "profit_margin_pct": -11.239999771118164
+    },
+    {
+      "YearMonth": "2015-06",
+      "Category": "Office Supplies",
+      "total_revenue": 4220.2900390625,
+      "total_profit": 161.89999389648438,
+      "total_orders": 79,
+      "profit_margin_pct": 3.8399999141693115
+    },
+    {
+      "YearMonth": "2015-06",
+      "Category": "Technology",
+      "total_revenue": 59390.328125,
+      "total_profit": -2767.35009765625,
+      "total_orders": 78,
+      "profit_margin_pct": -4.659999847412109
+    },
+    {
+      "YearMonth": "2015-07",
+      "Category": "Furniture",
+      "total_revenue": 22171.76953125,
+      "total_profit": -4438.3701171875,
+      "total_orders": 53,
+      "profit_margin_pct": -20.020000457763672
+    },
+    {
+      "YearMonth": "2015-07",
+      "Category": "Office Supplies",
+      "total_revenue": 4664.669921875,
+      "total_profit": 235.5,
+      "total_orders": 88,
+      "profit_margin_pct": 5.050000190734863
+    },
+    {
+      "YearMonth": "2015-07",
+      "Category": "Technology",
+      "total_revenue": 51365.80859375,
+      "total_profit": -726.5999755859375,
+      "total_orders": 72,
+      "profit_margin_pct": -1.409999966621399
+    },
+    {
+      "YearMonth": "2015-08",
+      "Category": "Furniture",
+      "total_revenue": 17427.66015625,
+      "total_profit": -2892.389892578125,
+      "total_orders": 36,
+      "profit_margin_pct": -16.600000381469727
+    },
+    {
+      "YearMonth": "2015-08",
+      "Category": "Office Supplies",
+      "total_revenue": 6439.81982421875,
+      "total_profit": 102.43000030517578,
+      "total_orders": 99,
+      "profit_margin_pct": 1.590000033378601
+    },
+    {
+      "YearMonth": "2015-08",
+      "Category": "Technology",
+      "total_revenue": 55329.33984375,
+      "total_profit": -2877.72998046875,
+      "total_orders": 77,
+      "profit_margin_pct": -5.199999809265137
+    },
+    {
+      "YearMonth": "2015-09",
+      "Category": "Furniture",
+      "total_revenue": 16851.94921875,
+      "total_profit": -1243.81005859375,
+      "total_orders": 47,
+      "profit_margin_pct": -7.380000114440918
+    },
+    {
+      "YearMonth": "2015-09",
+      "Category": "Office Supplies",
+      "total_revenue": 5625.18017578125,
+      "total_profit": 127.58000183105469,
+      "total_orders": 72,
+      "profit_margin_pct": 2.2699999809265137
+    },
+    {
+      "YearMonth": "2015-09",
+      "Category": "Technology",
+      "total_revenue": 71334.7109375,
+      "total_profit": 1732.6400146484375,
+      "total_orders": 87,
+      "profit_margin_pct": 2.430000066757202
+    },
+    {
+      "YearMonth": "2015-10",
+      "Category": "Furniture",
+      "total_revenue": 16731.830078125,
+      "total_profit": -3001.530029296875,
+      "total_orders": 43,
+      "profit_margin_pct": -17.940000534057617
+    },
+    {
+      "YearMonth": "2015-10",
+      "Category": "Office Supplies",
+      "total_revenue": 6182.2001953125,
+      "total_profit": 418.04998779296875,
+      "total_orders": 96,
+      "profit_margin_pct": 6.760000228881836
+    },
+    {
+      "YearMonth": "2015-10",
+      "Category": "Technology",
+      "total_revenue": 49857.6015625,
+      "total_profit": 1763.75,
+      "total_orders": 74,
+      "profit_margin_pct": 3.5399999618530273
+    },
+    {
+      "YearMonth": "2015-11",
+      "Category": "Furniture",
+      "total_revenue": 15015.6396484375,
+      "total_profit": -623.5499877929688,
+      "total_orders": 43,
+      "profit_margin_pct": -4.150000095367432
+    },
+    {
+      "YearMonth": "2015-11",
+      "Category": "Office Supplies",
+      "total_revenue": 5859.43017578125,
+      "total_profit": 411.1199951171875,
+      "total_orders": 81,
+      "profit_margin_pct": 7.019999980926514
+    },
+    {
+      "YearMonth": "2015-11",
+      "Category": "Technology",
+      "total_revenue": 52321.9609375,
+      "total_profit": -826.5399780273438,
+      "total_orders": 81,
+      "profit_margin_pct": -1.5800000429153442
+    },
+    {
+      "YearMonth": "2015-12",
+      "Category": "Furniture",
+      "total_revenue": 16268.0400390625,
+      "total_profit": -1974.8900146484375,
+      "total_orders": 40,
+      "profit_margin_pct": -12.140000343322754
+    },
+    {
+      "YearMonth": "2015-12",
+      "Category": "Office Supplies",
+      "total_revenue": 5491.75,
+      "total_profit": 179.22000122070312,
+      "total_orders": 93,
+      "profit_margin_pct": 3.259999990463257
+    },
+    {
+      "YearMonth": "2015-12",
+      "Category": "Technology",
+      "total_revenue": 63566.421875,
+      "total_profit": -2602.070068359375,
+      "total_orders": 79,
+      "profit_margin_pct": -4.090000152587891
+    },
+    {
+      "YearMonth": "2016-01",
+      "Category": "Furniture",
+      "total_revenue": 16700.259765625,
+      "total_profit": -1644.2900390625,
+      "total_orders": 41,
+      "profit_margin_pct": -9.850000381469727
+    },
+    {
+      "YearMonth": "2016-01",
+      "Category": "Office Supplies",
+      "total_revenue": 7041.6298828125,
+      "total_profit": 113.0199966430664,
+      "total_orders": 101,
+      "profit_margin_pct": 1.6100000143051147
+    },
+    {
+      "YearMonth": "2016-01",
+      "Category": "Technology",
+      "total_revenue": 62855.80078125,
+      "total_profit": 2459.6298828125,
+      "total_orders": 71,
+      "profit_margin_pct": 3.9100000858306885
+    },
+    {
+      "YearMonth": "2016-02",
+      "Category": "Furniture",
+      "total_revenue": 14039.349609375,
+      "total_profit": -1555.8699951171875,
+      "total_orders": 35,
+      "profit_margin_pct": -11.079999923706055
+    },
+    {
+      "YearMonth": "2016-02",
+      "Category": "Office Supplies",
+      "total_revenue": 4573.81982421875,
+      "total_profit": 295.2900085449219,
+      "total_orders": 78,
+      "profit_margin_pct": 6.460000038146973
+    },
+    {
+      "YearMonth": "2016-02",
+      "Category": "Technology",
+      "total_revenue": 61138.51171875,
+      "total_profit": -1638.3900146484375,
+      "total_orders": 86,
+      "profit_margin_pct": -2.680000066757202
+    },
+    {
+      "YearMonth": "2016-03",
+      "Category": "Furniture",
+      "total_revenue": 22377.91015625,
+      "total_profit": -308.0,
+      "total_orders": 61,
+      "profit_margin_pct": -1.3799999952316284
+    },
+    {
+      "YearMonth": "2016-03",
+      "Category": "Office Supplies",
+      "total_revenue": 5216.52978515625,
+      "total_profit": 90.5199966430664,
+      "total_orders": 75,
+      "profit_margin_pct": 1.7400000095367432
+    },
+    {
+      "YearMonth": "2016-03",
+      "Category": "Technology",
+      "total_revenue": 48870.8203125,
+      "total_profit": 1190.4599609375,
+      "total_orders": 76,
+      "profit_margin_pct": 2.440000057220459
+    },
+    {
+      "YearMonth": "2016-04",
+      "Category": "Furniture",
+      "total_revenue": 19012.19921875,
+      "total_profit": -118.16999816894531,
+      "total_orders": 45,
+      "profit_margin_pct": -0.6200000047683716
+    },
+    {
+      "YearMonth": "2016-04",
+      "Category": "Office Supplies",
+      "total_revenue": 6552.91015625,
+      "total_profit": 9.710000038146973,
+      "total_orders": 92,
+      "profit_margin_pct": 0.15000000596046448
+    },
+    {
+      "YearMonth": "2016-04",
+      "Category": "Technology",
+      "total_revenue": 56365.23046875,
+      "total_profit": 1377.47998046875,
+      "total_orders": 69,
+      "profit_margin_pct": 2.440000057220459
+    },
+    {
+      "YearMonth": "2016-05",
+      "Category": "Furniture",
+      "total_revenue": 13524.900390625,
+      "total_profit": -871.0700073242188,
+      "total_orders": 34,
+      "profit_margin_pct": -6.440000057220459
+    },
+    {
+      "YearMonth": "2016-05",
+      "Category": "Office Supplies",
+      "total_revenue": 6647.18017578125,
+      "total_profit": 62.470001220703125,
+      "total_orders": 99,
+      "profit_margin_pct": 0.9399999976158142
+    },
+    {
+      "YearMonth": "2016-05",
+      "Category": "Technology",
+      "total_revenue": 74779.25,
+      "total_profit": -2156.7900390625,
+      "total_orders": 80,
+      "profit_margin_pct": -2.880000114440918
+    },
+    {
+      "YearMonth": "2016-06",
+      "Category": "Furniture",
+      "total_revenue": 17434.130859375,
+      "total_profit": -1430.4599609375,
+      "total_orders": 52,
+      "profit_margin_pct": -8.199999809265137
+    },
+    {
+      "YearMonth": "2016-06",
+      "Category": "Office Supplies",
+      "total_revenue": 4807.22021484375,
+      "total_profit": 280.57000732421875,
+      "total_orders": 77,
+      "profit_margin_pct": 5.840000152587891
+    },
+    {
+      "YearMonth": "2016-06",
+      "Category": "Technology",
+      "total_revenue": 67857.0234375,
+      "total_profit": -2766.469970703125,
+      "total_orders": 76,
+      "profit_margin_pct": -4.079999923706055
+    },
+    {
+      "YearMonth": "2016-07",
+      "Category": "Furniture",
+      "total_revenue": 18158.099609375,
+      "total_profit": -1625.2900390625,
+      "total_orders": 43,
+      "profit_margin_pct": -8.949999809265137
+    },
+    {
+      "YearMonth": "2016-07",
+      "Category": "Office Supplies",
+      "total_revenue": 5357.990234375,
+      "total_profit": 351.5899963378906,
+      "total_orders": 89,
+      "profit_margin_pct": 6.559999942779541
+    },
+    {
+      "YearMonth": "2016-07",
+      "Category": "Technology",
+      "total_revenue": 68830.9296875,
+      "total_profit": -3534.570068359375,
+      "total_orders": 81,
+      "profit_margin_pct": -5.139999866485596
+    },
+    {
+      "YearMonth": "2016-08",
+      "Category": "Furniture",
+      "total_revenue": 16521.5,
+      "total_profit": -1524.0699462890625,
+      "total_orders": 50,
+      "profit_margin_pct": -9.220000267028809
+    },
+    {
+      "YearMonth": "2016-08",
+      "Category": "Office Supplies",
+      "total_revenue": 6771.81982421875,
+      "total_profit": 185.0,
+      "total_orders": 90,
+      "profit_margin_pct": 2.7300000190734863
+    },
+    {
+      "YearMonth": "2016-08",
+      "Category": "Technology",
+      "total_revenue": 51183.41015625,
+      "total_profit": -73.16000366210938,
+      "total_orders": 73,
+      "profit_margin_pct": -0.14000000059604645
+    },
+    {
+      "YearMonth": "2016-09",
+      "Category": "Furniture",
+      "total_revenue": 14787.490234375,
+      "total_profit": -1261.0899658203125,
+      "total_orders": 52,
+      "profit_margin_pct": -8.529999732971191
+    },
+    {
+      "YearMonth": "2016-09",
+      "Category": "Office Supplies",
+      "total_revenue": 5553.14013671875,
+      "total_profit": 386.739990234375,
+      "total_orders": 83,
+      "profit_margin_pct": 6.960000038146973
+    },
+    {
+      "YearMonth": "2016-09",
+      "Category": "Technology",
+      "total_revenue": 62963.23046875,
+      "total_profit": -3490.169921875,
+      "total_orders": 70,
+      "profit_margin_pct": -5.539999961853027
+    },
+    {
+      "YearMonth": "2016-10",
+      "Category": "Furniture",
+      "total_revenue": 15431.3896484375,
+      "total_profit": -1060.4200439453125,
+      "total_orders": 45,
+      "profit_margin_pct": -6.869999885559082
+    },
+    {
+      "YearMonth": "2016-10",
+      "Category": "Office Supplies",
+      "total_revenue": 6282.6298828125,
+      "total_profit": 131.0500030517578,
+      "total_orders": 94,
+      "profit_margin_pct": 2.0899999141693115
+    },
+    {
+      "YearMonth": "2016-10",
+      "Category": "Technology",
+      "total_revenue": 74135.28125,
+      "total_profit": 5687.3798828125,
+      "total_orders": 74,
+      "profit_margin_pct": 7.670000076293945
+    },
+    {
+      "YearMonth": "2016-11",
+      "Category": "Furniture",
+      "total_revenue": 18525.2890625,
+      "total_profit": -1625.0699462890625,
+      "total_orders": 51,
+      "profit_margin_pct": -8.770000457763672
+    },
+    {
+      "YearMonth": "2016-11",
+      "Category": "Office Supplies",
+      "total_revenue": 6333.27001953125,
+      "total_profit": 52.150001525878906,
+      "total_orders": 85,
+      "profit_margin_pct": 0.8199999928474426
+    },
+    {
+      "YearMonth": "2016-11",
+      "Category": "Technology",
+      "total_revenue": 49360.0390625,
+      "total_profit": 2623.64990234375,
+      "total_orders": 70,
+      "profit_margin_pct": 5.320000171661377
+    },
+    {
+      "YearMonth": "2016-12",
+      "Category": "Furniture",
+      "total_revenue": 15191.3798828125,
+      "total_profit": -5.739999771118164,
+      "total_orders": 43,
+      "profit_margin_pct": -0.03999999910593033
+    },
+    {
+      "YearMonth": "2016-12",
+      "Category": "Office Supplies",
+      "total_revenue": 6138.93994140625,
+      "total_profit": 483.3999938964844,
+      "total_orders": 82,
+      "profit_margin_pct": 7.869999885559082
+    },
+    {
+      "YearMonth": "2016-12",
+      "Category": "Technology",
+      "total_revenue": 77872.4765625,
+      "total_profit": 3168.389892578125,
+      "total_orders": 87,
+      "profit_margin_pct": 4.070000171661377
+    },
+    {
+      "YearMonth": "2017-01",
+      "Category": "Furniture",
+      "total_revenue": 25661.869140625,
+      "total_profit": -3945.010009765625,
+      "total_orders": 59,
+      "profit_margin_pct": -15.369999885559082
+    },
+    {
+      "YearMonth": "2017-01",
+      "Category": "Office Supplies",
+      "total_revenue": 5630.39013671875,
+      "total_profit": 352.6499938964844,
+      "total_orders": 90,
+      "profit_margin_pct": 6.260000228881836
+    },
+    {
+      "YearMonth": "2017-01",
+      "Category": "Technology",
+      "total_revenue": 52947.578125,
+      "total_profit": -654.9500122070312,
+      "total_orders": 64,
+      "profit_margin_pct": -1.2400000095367432
+    },
+    {
+      "YearMonth": "2017-02",
+      "Category": "Furniture",
+      "total_revenue": 18214.720703125,
+      "total_profit": -1071.9599609375,
+      "total_orders": 46,
+      "profit_margin_pct": -5.889999866485596
+    },
+    {
+      "YearMonth": "2017-02",
+      "Category": "Office Supplies",
+      "total_revenue": 5323.240234375,
+      "total_profit": 189.25999450683594,
+      "total_orders": 75,
+      "profit_margin_pct": 3.559999942779541
+    },
+    {
+      "YearMonth": "2017-02",
+      "Category": "Technology",
+      "total_revenue": 75024.359375,
+      "total_profit": 4970.14990234375,
+      "total_orders": 71,
+      "profit_margin_pct": 6.619999885559082
+    },
+    {
+      "YearMonth": "2017-03",
+      "Category": "Furniture",
+      "total_revenue": 18326.640625,
+      "total_profit": -2610.669921875,
+      "total_orders": 45,
+      "profit_margin_pct": -14.25
+    },
+    {
+      "YearMonth": "2017-03",
+      "Category": "Office Supplies",
+      "total_revenue": 5848.5,
+      "total_profit": 56.97999954223633,
+      "total_orders": 85,
+      "profit_margin_pct": 0.9700000286102295
+    },
+    {
+      "YearMonth": "2017-03",
+      "Category": "Technology",
+      "total_revenue": 76675.421875,
+      "total_profit": 7962.31982421875,
+      "total_orders": 83,
+      "profit_margin_pct": 10.380000114440918
+    },
+    {
+      "YearMonth": "2017-04",
+      "Category": "Furniture",
+      "total_revenue": 16624.69921875,
+      "total_profit": -1792.969970703125,
+      "total_orders": 44,
+      "profit_margin_pct": -10.779999732971191
+    },
+    {
+      "YearMonth": "2017-04",
+      "Category": "Office Supplies",
+      "total_revenue": 5685.64013671875,
+      "total_profit": 455.760009765625,
+      "total_orders": 85,
+      "profit_margin_pct": 8.020000457763672
+    },
+    {
+      "YearMonth": "2017-04",
+      "Category": "Technology",
+      "total_revenue": 65324.9609375,
+      "total_profit": -97.4000015258789,
+      "total_orders": 76,
+      "profit_margin_pct": -0.15000000596046448
+    },
+    {
+      "YearMonth": "2017-05",
+      "Category": "Furniture",
+      "total_revenue": 14617.490234375,
+      "total_profit": -322.5899963378906,
+      "total_orders": 41,
+      "profit_margin_pct": -2.2100000381469727
+    },
+    {
+      "YearMonth": "2017-05",
+      "Category": "Office Supplies",
+      "total_revenue": 6988.18994140625,
+      "total_profit": 207.97000122070312,
+      "total_orders": 101,
+      "profit_margin_pct": 2.9800000190734863
+    },
+    {
+      "YearMonth": "2017-05",
+      "Category": "Technology",
+      "total_revenue": 52029.5703125,
+      "total_profit": 512.3200073242188,
+      "total_orders": 71,
+      "profit_margin_pct": 0.9800000190734863
+    },
+    {
+      "YearMonth": "2017-06",
+      "Category": "Furniture",
+      "total_revenue": 19202.390625,
+      "total_profit": -3703.3701171875,
+      "total_orders": 47,
+      "profit_margin_pct": -19.290000915527344
+    },
+    {
+      "YearMonth": "2017-06",
+      "Category": "Office Supplies",
+      "total_revenue": 5897.08984375,
+      "total_profit": 204.22999572753906,
+      "total_orders": 87,
+      "profit_margin_pct": 3.4600000381469727
+    },
+    {
+      "YearMonth": "2017-06",
+      "Category": "Technology",
+      "total_revenue": 66034.859375,
+      "total_profit": 7422.6201171875,
+      "total_orders": 72,
+      "profit_margin_pct": 11.239999771118164
+    },
+    {
+      "YearMonth": "2017-07",
+      "Category": "Furniture",
+      "total_revenue": 14752.9404296875,
+      "total_profit": -951.8300170898438,
+      "total_orders": 44,
+      "profit_margin_pct": -6.449999809265137
+    },
+    {
+      "YearMonth": "2017-07",
+      "Category": "Office Supplies",
+      "total_revenue": 7748.97998046875,
+      "total_profit": 82.7699966430664,
+      "total_orders": 100,
+      "profit_margin_pct": 1.0700000524520874
+    },
+    {
+      "YearMonth": "2017-07",
+      "Category": "Technology",
+      "total_revenue": 61814.94140625,
+      "total_profit": 4799.240234375,
+      "total_orders": 68,
+      "profit_margin_pct": 7.760000228881836
+    },
+    {
+      "YearMonth": "2017-08",
+      "Category": "Furniture",
+      "total_revenue": 12646.6103515625,
+      "total_profit": -534.0999755859375,
+      "total_orders": 38,
+      "profit_margin_pct": -4.21999979019165
+    },
+    {
+      "YearMonth": "2017-08",
+      "Category": "Office Supplies",
+      "total_revenue": 6737.60009765625,
+      "total_profit": 439.1099853515625,
+      "total_orders": 98,
+      "profit_margin_pct": 6.519999980926514
+    },
+    {
+      "YearMonth": "2017-08",
+      "Category": "Technology",
+      "total_revenue": 57773.3203125,
+      "total_profit": -482.1700134277344,
+      "total_orders": 77,
+      "profit_margin_pct": -0.8299999833106995
+    },
+    {
+      "YearMonth": "2017-09",
+      "Category": "Furniture",
+      "total_revenue": 18904.6796875,
+      "total_profit": -1349.1199951171875,
+      "total_orders": 46,
+      "profit_margin_pct": -7.139999866485596
+    },
+    {
+      "YearMonth": "2017-09",
+      "Category": "Office Supplies",
+      "total_revenue": 5962.60009765625,
+      "total_profit": 413.1600036621094,
+      "total_orders": 88,
+      "profit_margin_pct": 6.929999828338623
+    },
+    {
+      "YearMonth": "2017-09",
+      "Category": "Technology",
+      "total_revenue": 56187.8203125,
+      "total_profit": -3519.5400390625,
+      "total_orders": 72,
+      "profit_margin_pct": -6.260000228881836
+    },
+    {
+      "YearMonth": "2017-10",
+      "Category": "Furniture",
+      "total_revenue": 11158.8701171875,
+      "total_profit": -28.0,
+      "total_orders": 47,
+      "profit_margin_pct": -0.25
+    },
+    {
+      "YearMonth": "2017-10",
+      "Category": "Office Supplies",
+      "total_revenue": 5117.68994140625,
+      "total_profit": -59.16999816894531,
+      "total_orders": 89,
+      "profit_margin_pct": -1.159999966621399
+    },
+    {
+      "YearMonth": "2017-10",
+      "Category": "Technology",
+      "total_revenue": 67807.2109375,
+      "total_profit": 3272.8798828125,
+      "total_orders": 76,
+      "profit_margin_pct": 4.829999923706055
+    },
+    {
+      "YearMonth": "2017-11",
+      "Category": "Furniture",
+      "total_revenue": 15537.73046875,
+      "total_profit": -1763.72998046875,
+      "total_orders": 45,
+      "profit_margin_pct": -11.350000381469727
+    },
+    {
+      "YearMonth": "2017-11",
+      "Category": "Office Supplies",
+      "total_revenue": 5074.02001953125,
+      "total_profit": 75.61000061035156,
+      "total_orders": 84,
+      "profit_margin_pct": 1.4900000095367432
+    },
+    {
+      "YearMonth": "2017-11",
+      "Category": "Technology",
+      "total_revenue": 57018.53125,
+      "total_profit": -1359.9100341796875,
+      "total_orders": 77,
+      "profit_margin_pct": -2.390000104904175
+    },
+    {
+      "YearMonth": "2017-12",
+      "Category": "Furniture",
+      "total_revenue": 11942.990234375,
+      "total_profit": -1856.739990234375,
+      "total_orders": 35,
+      "profit_margin_pct": -15.550000190734863
+    },
+    {
+      "YearMonth": "2017-12",
+      "Category": "Office Supplies",
+      "total_revenue": 6247.4599609375,
+      "total_profit": -6.53000020980835,
+      "total_orders": 90,
+      "profit_margin_pct": -0.10000000149011612
+    },
+    {
+      "YearMonth": "2017-12",
+      "Category": "Technology",
+      "total_revenue": 70639.203125,
+      "total_profit": 4504.919921875,
+      "total_orders": 88,
+      "profit_margin_pct": 6.380000114440918
+    },
+    {
+      "YearMonth": "2018-01",
+      "Category": "Furniture",
+      "total_revenue": 19307.580078125,
+      "total_profit": -1951.93994140625,
+      "total_orders": 42,
+      "profit_margin_pct": -10.109999656677246
+    },
+    {
+      "YearMonth": "2018-01",
+      "Category": "Office Supplies",
+      "total_revenue": 4571.75,
+      "total_profit": 78.5199966430664,
+      "total_orders": 81,
+      "profit_margin_pct": 1.7200000286102295
+    },
+    {
+      "YearMonth": "2018-01",
+      "Category": "Technology",
+      "total_revenue": 70327.640625,
+      "total_profit": 4756.759765625,
+      "total_orders": 89,
+      "profit_margin_pct": 6.760000228881836
+    },
+    {
+      "YearMonth": "2018-02",
+      "Category": "Furniture",
+      "total_revenue": 11496.3203125,
+      "total_profit": -940.6099853515625,
+      "total_orders": 39,
+      "profit_margin_pct": -8.180000305175781
+    },
+    {
+      "YearMonth": "2018-02",
+      "Category": "Office Supplies",
+      "total_revenue": 5160.7998046875,
+      "total_profit": 387.2200012207031,
+      "total_orders": 80,
+      "profit_margin_pct": 7.5
+    },
+    {
+      "YearMonth": "2018-02",
+      "Category": "Technology",
+      "total_revenue": 65019.30078125,
+      "total_profit": -4659.35009765625,
+      "total_orders": 73,
+      "profit_margin_pct": -7.170000076293945
+    },
+    {
+      "YearMonth": "2018-03",
+      "Category": "Furniture",
+      "total_revenue": 14421.3095703125,
+      "total_profit": -319.1600036621094,
+      "total_orders": 38,
+      "profit_margin_pct": -2.2100000381469727
+    },
+    {
+      "YearMonth": "2018-03",
+      "Category": "Office Supplies",
+      "total_revenue": 5437.9501953125,
+      "total_profit": 152.49000549316406,
+      "total_orders": 87,
+      "profit_margin_pct": 2.799999952316284
+    },
+    {
+      "YearMonth": "2018-03",
+      "Category": "Technology",
+      "total_revenue": 60270.73046875,
+      "total_profit": 2871.260009765625,
+      "total_orders": 88,
+      "profit_margin_pct": 4.760000228881836
+    },
+    {
+      "YearMonth": "2018-04",
+      "Category": "Furniture",
+      "total_revenue": 18261.509765625,
+      "total_profit": -2824.530029296875,
+      "total_orders": 45,
+      "profit_margin_pct": -15.470000267028809
+    },
+    {
+      "YearMonth": "2018-04",
+      "Category": "Office Supplies",
+      "total_revenue": 5180.85986328125,
+      "total_profit": 379.32000732421875,
+      "total_orders": 85,
+      "profit_margin_pct": 7.320000171661377
+    },
+    {
+      "YearMonth": "2018-04",
+      "Category": "Technology",
+      "total_revenue": 75208.34375,
+      "total_profit": 6037.27001953125,
+      "total_orders": 76,
+      "profit_margin_pct": 8.029999732971191
+    },
+    {
+      "YearMonth": "2018-05",
+      "Category": "Furniture",
+      "total_revenue": 16554.060546875,
+      "total_profit": -2484.56005859375,
+      "total_orders": 38,
+      "profit_margin_pct": -15.010000228881836
+    },
+    {
+      "YearMonth": "2018-05",
+      "Category": "Office Supplies",
+      "total_revenue": 6598.41015625,
+      "total_profit": 111.36000061035156,
+      "total_orders": 86,
+      "profit_margin_pct": 1.690000057220459
+    },
+    {
+      "YearMonth": "2018-05",
+      "Category": "Technology",
+      "total_revenue": 77108.203125,
+      "total_profit": 1438.9599609375,
+      "total_orders": 88,
+      "profit_margin_pct": 1.8700000047683716
+    },
+    {
+      "YearMonth": "2018-06",
+      "Category": "Furniture",
+      "total_revenue": 12061.3203125,
+      "total_profit": 78.4800033569336,
+      "total_orders": 37,
+      "profit_margin_pct": 0.6499999761581421
+    },
+    {
+      "YearMonth": "2018-06",
+      "Category": "Office Supplies",
+      "total_revenue": 5184.56982421875,
+      "total_profit": 24.1200008392334,
+      "total_orders": 80,
+      "profit_margin_pct": 0.4699999988079071
+    },
+    {
+      "YearMonth": "2018-06",
+      "Category": "Technology",
+      "total_revenue": 64537.9609375,
+      "total_profit": 896.4199829101562,
+      "total_orders": 89,
+      "profit_margin_pct": 1.3899999856948853
+    },
+    {
+      "YearMonth": "2018-07",
+      "Category": "Furniture",
+      "total_revenue": 15894.9296875,
+      "total_profit": -1446.050048828125,
+      "total_orders": 39,
+      "profit_margin_pct": -9.100000381469727
+    },
+    {
+      "YearMonth": "2018-07",
+      "Category": "Office Supplies",
+      "total_revenue": 6169.06982421875,
+      "total_profit": -124.43000030517578,
+      "total_orders": 84,
+      "profit_margin_pct": -2.0199999809265137
+    },
+    {
+      "YearMonth": "2018-07",
+      "Category": "Technology",
+      "total_revenue": 60401.44921875,
+      "total_profit": 621.6599731445312,
+      "total_orders": 90,
+      "profit_margin_pct": 1.0299999713897705
+    },
+    {
+      "YearMonth": "2018-08",
+      "Category": "Furniture",
+      "total_revenue": 18402.560546875,
+      "total_profit": -576.8800048828125,
+      "total_orders": 44,
+      "profit_margin_pct": -3.130000114440918
+    },
+    {
+      "YearMonth": "2018-08",
+      "Category": "Office Supplies",
+      "total_revenue": 6420.31982421875,
+      "total_profit": 464.4800109863281,
+      "total_orders": 96,
+      "profit_margin_pct": 7.230000019073486
+    },
+    {
+      "YearMonth": "2018-08",
+      "Category": "Technology",
+      "total_revenue": 58610.46875,
+      "total_profit": -5876.5,
+      "total_orders": 72,
+      "profit_margin_pct": -10.029999732971191
+    },
+    {
+      "YearMonth": "2018-09",
+      "Category": "Furniture",
+      "total_revenue": 15485.259765625,
+      "total_profit": -1651.5799560546875,
+      "total_orders": 43,
+      "profit_margin_pct": -10.670000076293945
+    },
+    {
+      "YearMonth": "2018-09",
+      "Category": "Office Supplies",
+      "total_revenue": 5281.5498046875,
+      "total_profit": 16.389999389648438,
+      "total_orders": 90,
+      "profit_margin_pct": 0.3100000023841858
+    },
+    {
+      "YearMonth": "2018-09",
+      "Category": "Technology",
+      "total_revenue": 60942.5703125,
+      "total_profit": 1728.43994140625,
+      "total_orders": 73,
+      "profit_margin_pct": 2.8399999141693115
+    },
+    {
+      "YearMonth": "2018-10",
+      "Category": "Furniture",
+      "total_revenue": 17013.599609375,
+      "total_profit": -216.47999572753906,
+      "total_orders": 47,
+      "profit_margin_pct": -1.2699999809265137
+    },
+    {
+      "YearMonth": "2018-10",
+      "Category": "Office Supplies",
+      "total_revenue": 4622.5400390625,
+      "total_profit": 209.4199981689453,
+      "total_orders": 85,
+      "profit_margin_pct": 4.53000020980835
+    },
+    {
+      "YearMonth": "2018-10",
+      "Category": "Technology",
+      "total_revenue": 63187.12109375,
+      "total_profit": 5426.9501953125,
+      "total_orders": 81,
+      "profit_margin_pct": 8.59000015258789
+    },
+    {
+      "YearMonth": "2018-11",
+      "Category": "Furniture",
+      "total_revenue": 17279.66015625,
+      "total_profit": -1526.4100341796875,
+      "total_orders": 46,
+      "profit_margin_pct": -8.829999923706055
+    },
+    {
+      "YearMonth": "2018-11",
+      "Category": "Office Supplies",
+      "total_revenue": 5236.83984375,
+      "total_profit": 53.959999084472656,
+      "total_orders": 84,
+      "profit_margin_pct": 1.0299999713897705
+    },
+    {
+      "YearMonth": "2018-11",
+      "Category": "Technology",
+      "total_revenue": 50539.359375,
+      "total_profit": -1637.8199462890625,
+      "total_orders": 75,
+      "profit_margin_pct": -3.240000009536743
+    },
+    {
+      "YearMonth": "2018-12",
+      "Category": "Furniture",
+      "total_revenue": 12713.26953125,
+      "total_profit": -563.3300170898438,
+      "total_orders": 35,
+      "profit_margin_pct": -4.429999828338623
+    },
+    {
+      "YearMonth": "2018-12",
+      "Category": "Office Supplies",
+      "total_revenue": 6083.64013671875,
+      "total_profit": 21.040000915527344,
+      "total_orders": 91,
+      "profit_margin_pct": 0.3499999940395355
+    },
+    {
+      "YearMonth": "2018-12",
+      "Category": "Technology",
+      "total_revenue": 52519.8984375,
+      "total_profit": 1902.719970703125,
+      "total_orders": 73,
+      "profit_margin_pct": 3.619999885559082
+    }
+  ],
+  "subcategory": [
+    {
+      "Category": "Technology",
+      "Sub-Category": "Copiers",
+      "total_revenue": 1255622.75,
+      "total_profit": 180561.734375,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 558,
+      "profit_margin_pct": 14.380000114440918
+    },
+    {
+      "Category": "Technology",
+      "Sub-Category": "Machines",
+      "total_revenue": 1208714.5,
+      "total_profit": -144461.046875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 763,
+      "profit_margin_pct": -11.949999809265137
+    },
+    {
+      "Category": "Technology",
+      "Sub-Category": "Phones",
+      "total_revenue": 462141.03125,
+      "total_profit": 4121.7998046875,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 1324,
+      "profit_margin_pct": 0.8899999856948853
+    },
+    {
+      "Category": "Furniture",
+      "Sub-Category": "Tables",
+      "total_revenue": 357181.90625,
+      "total_profit": -63956.33984375,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 519,
+      "profit_margin_pct": -17.90999984741211
+    },
+    {
+      "Category": "Furniture",
+      "Sub-Category": "Chairs",
+      "total_revenue": 248734.5,
+      "total_profit": -405.1300048828125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 798,
+      "profit_margin_pct": -0.1599999964237213
+    },
+    {
+      "Category": "Furniture",
+      "Sub-Category": "Bookcases",
+      "total_revenue": 159144.265625,
+      "total_profit": -6796.509765625,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 453,
+      "profit_margin_pct": -4.269999980926514
+    },
+    {
+      "Category": "Technology",
+      "Sub-Category": "Accessories",
+      "total_revenue": 87182.203125,
+      "total_profit": 4296.58984375,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 1077,
+      "profit_margin_pct": 4.929999828338623
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Storage",
+      "total_revenue": 80627.5625,
+      "total_profit": 2563.6298828125,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 648,
+      "profit_margin_pct": 3.180000066757202
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Appliances",
+      "total_revenue": 76209.6875,
+      "total_profit": -364.6499938964844,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 443,
+      "profit_margin_pct": -0.47999998927116394
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Binders",
+      "total_revenue": 51368.73828125,
+      "total_profit": 4553.2001953125,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 818,
+      "profit_margin_pct": 8.859999656677246
+    },
+    {
+      "Category": "Furniture",
+      "Sub-Category": "Furnishings",
+      "total_revenue": 26904.150390625,
+      "total_profit": 1780.8199462890625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 329,
+      "profit_margin_pct": 6.619999885559082
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Paper",
+      "total_revenue": 21872.529296875,
+      "total_profit": 3135.760009765625,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 645,
+      "profit_margin_pct": 14.34000015258789
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Supplies",
+      "total_revenue": 21658.91015625,
+      "total_profit": -3783.10009765625,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 275,
+      "profit_margin_pct": -17.469999313354492
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Art",
+      "total_revenue": 11625.9404296875,
+      "total_profit": 1097.1700439453125,
+      "avg_discount": 0.15000000596046448,
+      "total_orders": 470,
+      "profit_margin_pct": 9.4399995803833
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Envelopes",
+      "total_revenue": 5480.2001953125,
+      "total_profit": 579.1900024414062,
+      "avg_discount": 0.11999999731779099,
+      "total_orders": 276,
+      "profit_margin_pct": 10.569999694824219
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Labels",
+      "total_revenue": 5026.14990234375,
+      "total_profit": 793.6300048828125,
+      "avg_discount": 0.14000000059604645,
+      "total_orders": 329,
+      "profit_margin_pct": 15.789999961853027
+    },
+    {
+      "Category": "Office Supplies",
+      "Sub-Category": "Fasteners",
+      "total_revenue": 2505.68994140625,
+      "total_profit": 115.31999969482422,
+      "avg_discount": 0.12999999523162842,
+      "total_orders": 253,
+      "profit_margin_pct": 4.599999904632568
+    }
+  ],
+  "discount_buckets": [
+    {
+      "bucket": "1\u201320%",
+      "count": 1520,
+      "avg_profit": 9.699999809265137,
+      "avg_revenue": 415.9800109863281,
+      "avg_discount_pct": 10.0,
+      "avg_margin_pct": 2.3299999237060547
+    },
+    {
+      "bucket": "21\u201340%",
+      "count": 2090,
+      "avg_profit": -33.400001525878906,
+      "avg_revenue": 403.80999755859375,
+      "avg_discount_pct": 23.600000381469727,
+      "avg_margin_pct": -8.270000457763672
+    },
+    {
+      "bucket": "41\u201360%",
+      "count": 924,
+      "avg_profit": -99.41000366210938,
+      "avg_revenue": 401.9800109863281,
+      "avg_discount_pct": 44.400001525878906,
+      "avg_margin_pct": -24.729999542236328
+    },
+    {
+      "bucket": "61\u201380%",
+      "count": 476,
+      "avg_profit": -190.30999755859375,
+      "avg_revenue": 403.5799865722656,
+      "avg_discount_pct": 68.5,
+      "avg_margin_pct": -47.15999984741211
+    },
+    {
+      "bucket": "No Discount",
+      "count": 4984,
+      "avg_profit": 44.40999984741211,
+      "avg_revenue": 409.75,
+      "avg_discount_pct": 0.0,
+      "avg_margin_pct": 10.84000015258789
+    }
+  ],
+  "feature_engineering": {
+    "features_added": [
+      "ship_lag_days",
+      "revenue_per_unit",
+      "profit_per_unit",
+      "effective_margin",
+      "is_loss",
+      "is_high_discount",
+      "quarter",
+      "season",
+      "order_size"
+    ],
+    "ship_lag_dist": [
+      {
+        "bucket": "Same day",
+        "count": 489
+      },
+      {
+        "bucket": "1 day",
+        "count": 785
+      },
+      {
+        "bucket": "2\u20133 days",
+        "count": 2731
+      },
+      {
+        "bucket": "4\u20135 days",
+        "count": 3490
+      },
+      {
+        "bucket": "6\u20137 days",
+        "count": 2499
+      },
+      {
+        "bucket": "7+ days",
+        "count": 0
+      }
+    ],
+    "quarterly": [
+      {
+        "quarter": "Q1",
+        "total_revenue": 1035951.4375,
+        "total_profit": 10848.830078125,
+        "total_orders": 2459,
+        "avg_margin": 0.029999999329447746,
+        "profit_margin_pct": 1.0499999523162842
+      },
+      {
+        "quarter": "Q2",
+        "total_revenue": 1074267.875,
+        "total_profit": -8151.77001953125,
+        "total_orders": 2491,
+        "avg_margin": 0.019999999552965164,
+        "profit_margin_pct": -0.7599999904632568
+      },
+      {
+        "quarter": "Q3",
+        "total_revenue": 991476.1875,
+        "total_profit": -28512.720703125,
+        "total_orders": 2518,
+        "avg_margin": 0.019999999552965164,
+        "profit_margin_pct": -2.880000114440918
+      },
+      {
+        "quarter": "Q4",
+        "total_revenue": 980305.1875,
+        "total_profit": 9647.73046875,
+        "total_orders": 2500,
+        "avg_margin": 0.029999999329447746,
+        "profit_margin_pct": 0.9800000190734863
+      }
+    ],
+    "seasonal": [
+      {
+        "season": "Fall",
+        "total_revenue": 975509.9375,
+        "total_profit": -1713.02001953125,
+        "total_orders": 2490,
+        "profit_margin_pct": -0.18000000715255737
+      },
+      {
+        "season": "Spring",
+        "total_revenue": 1072084.0,
+        "total_profit": 4768.31005859375,
+        "total_orders": 2513,
+        "profit_margin_pct": 0.4399999976158142
+      },
+      {
+        "season": "Summer",
+        "total_revenue": 995997.25,
+        "total_profit": -23999.5703125,
+        "total_orders": 2516,
+        "profit_margin_pct": -2.4100000858306885
+      },
+      {
+        "season": "Winter",
+        "total_revenue": 1038409.5,
+        "total_profit": 4776.35009765625,
+        "total_orders": 2445,
+        "profit_margin_pct": 0.46000000834465027
+      }
+    ],
+    "order_size_dist": [
+      {
+        "order_size": "Small (<$100)",
+        "count": 4496,
+        "total_revenue": 172276.515625,
+        "avg_profit_margin": 7.190000057220459
+      },
+      {
+        "order_size": "Medium ($100\u2013500)",
+        "count": 3362,
+        "total_revenue": 820019.1875,
+        "avg_profit_margin": -0.07999999821186066
+      },
+      {
+        "order_size": "Large ($500\u20131.5K)",
+        "count": 1278,
+        "total_revenue": 1047009.25,
+        "avg_profit_margin": -7.099999904632568
+      },
+      {
+        "order_size": "Enterprise (>$1.5K)",
+        "count": 858,
+        "total_revenue": 2042695.625,
+        "avg_profit_margin": 2.0199999809265137
+      }
+    ],
+    "loss_analysis": {
+      "total_loss_txns": 3823,
+      "loss_pct": 38.3,
+      "high_disc_txns": 1400,
+      "high_disc_pct": 14.0,
+      "by_category": [
+        {
+          "Category": "Furniture",
+          "False": 1027,
+          "True": 1073
+        },
+        {
+          "Category": "Office Supplies",
+          "False": 2909,
+          "True": 1256
+        },
+        {
+          "Category": "Technology",
+          "False": 2235,
+          "True": 1494
+        }
+      ],
+      "by_region": [
+        {
+          "Region": "Central",
+          "False": 1371,
+          "True": 849
+        },
+        {
+          "Region": "East",
+          "False": 1890,
+          "True": 1156
+        },
+        {
+          "Region": "South",
+          "False": 936,
+          "True": 624
+        },
+        {
+          "Region": "West",
+          "False": 1974,
+          "True": 1194
+        }
+      ]
+    },
+    "avg_ship_lag_by_mode": [
+      {
+        "Ship Mode": "First Class",
+        "avg_days": 1.5
+      },
+      {
+        "Ship Mode": "Same Day",
+        "avg_days": 0.0
+      },
+      {
+        "Ship Mode": "Second Class",
+        "avg_days": 3.0
+      },
+      {
+        "Ship Mode": "Standard Class",
+        "avg_days": 5.5
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+# Git Ignore Configuration
+
+# Claude assistant files
+CLAUDE.md
+.claude/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python caching & testing
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node/Next.js dependencies and build outputs
+node_modules/
+.next/
+out/
+build/
+dist/
+tsconfig.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.env.local
+*.env.*.local
+*.pem
+*.key
+credentials*
+secrets*
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Local test outputs and plots
+output/

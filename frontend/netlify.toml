@@ -1,0 +1,13 @@
+[build]
+  base    = "frontend"
+  command = "npm run build"
+  publish = "out"          # next export output dir
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA fallback — not strictly needed for static export but good practice
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
