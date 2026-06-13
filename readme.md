@@ -13,7 +13,7 @@
 
 ## Overview
 
-End-to-end EDA project that takes the raw Superstore CSV through a five-stage Python pipeline, then surfaces the results in an interactive dark-themed dashboard. The pipeline enforces strict vectorisation throughout — no `iterrows`, no `apply` for row-wise logic — and applies dtype downcasting to cut memory usage by ~40% before any analysis begins.
+End-to-end EDA project that takes the raw Kaggle Superstore CSV(2015-2019) through a five-stage Python pipeline, then surfaces the results in an interactive dark-themed dashboard. The pipeline enforces strict vectorisation throughout — no `iterrows`, no `apply` for row-wise logic — and applies dtype downcasting to cut memory usage by ~40% before any analysis begins.
 
 The project answers: *"What does retail profitability actually look like across regions, product categories, discount tiers, and time — and how do you build an EDA workflow rigorous enough to publish?"*
 
@@ -205,6 +205,12 @@ Open [http://localhost:3000](http://localhost:3000).
 The [Tableau Superstore dataset](https://community.tableau.com/s/question/0D54T00000CWeX8SAL/sample-superstore-sales-excelxls) — a synthetic US retail dataset covering four years of orders (2015–2018) across three product categories, four geographic regions, and ~10,000 transactions.
 
 ---
+
+## Demo Screenshots & Deployment
+
+Project live at: https://superstore-eda-dashboard-fbnx.vercel.app/
+<img width="1309" height="796" alt="Screenshot 2026-06-13 at 16 24 57" src="https://github.com/user-attachments/assets/c6bc82e6-9bd7-457d-b64f-47f879ce3d7c" />
+<img width="1278" height="859" alt="Screenshot 2026-06-13 at 16 25 15" src="https://github.com/user-attachments/assets/e9edeb2e-0208-48c7-81f3-9738d3fe9af5" />
 
 ## License
 
